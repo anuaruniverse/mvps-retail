@@ -11,7 +11,9 @@
 <div class="flex flex-wrap justify-between gap-2 text-xs text-gray-500 mb-2"><span>Максимум: {{ $key==='transactions' ? $plot['max'] : App\Support\Money::format($plot['max']) }}</span><span>Минимум: {{ $key==='transactions' ? $plot['min'] : App\Support\Money::format($plot['min']) }}</span></div>
 <svg viewBox="0 0 960 260" class="w-full" role="img" aria-label="{{ $label }}, {{ $grain === 'daily' ? 'по дням' : 'по месяцам' }}">
 <title>{{ $label }} за {{ $period->from }} — {{ $period->to }}</title>
+
 <line x1="65" x2="920" y1="{{ $plot['zero'] }}" y2="{{ $plot['zero'] }}" stroke="#d1d5db" stroke-dasharray="4 4"/>
+<line x1="65" x2="920" y1="55" y2="55" stroke="#edf0e8"/><line x1="65" x2="920" y1="120" y2="120" stroke="#edf0e8"/><line x1="65" x2="920" y1="185" y2="185" stroke="#edf0e8"/>
 <path d="{{ $plot['path'] }}" fill="none" stroke="#225b42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 @if($plot['last'])
 <circle cx="{{ $plot['last']['x'] }}" cy="{{ $plot['last']['y'] }}" r="4" fill="#225b42"><title>{{ $plot['last']['label'] }}: {{ $key==='transactions' ? $plot['last']['value'] : App\Support\Money::format($plot['last']['value']) }}</title></circle>

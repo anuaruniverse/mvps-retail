@@ -12,6 +12,7 @@ use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\OnlineStoreController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TaxonomyController;
@@ -39,6 +40,8 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', 'tenant'])->group(function (): void {
+    Route::get('/recommendations', [RecommendationController::class, 'index'])->middleware('permission:view_dashboard')->name('recommendations.index');
+
     Route::prefix('online-store')->middleware('permission:manage_online_store')->name('online.')->group(function (): void {
         Route::get('/', [OnlineStoreController::class, 'index'])->name('index');
         Route::get('/settings', [OnlineStoreController::class, 'settings'])->name('settings');
