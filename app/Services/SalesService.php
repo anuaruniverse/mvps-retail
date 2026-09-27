@@ -40,6 +40,7 @@ class SalesService
             if (! empty($data['customer_id']) && ! $customer) {
                 throw ValidationException::withMessages(['customer_id' => 'Покупатель недоступен.']);
             }
+            $attribution = app(MarketingAttributionService::class)->resolve($data);
             $rows = [];
             $subtotals = [];
             $variants = ProductVariant::with('product')->whereIn('id', array_column($data['items'], 'product_variant_id'))->get()->keyBy('id');
@@ -64,7 +65,7 @@ class SalesService
             }
             $discounts = IntegerMoney::discounts($subtotals, $discount);
             $cogs = array_reduce($rows, fn ($sum, $row) => IntegerMoney::add($sum, $row['cogs']), 0);
-            $sale = Sale::create(['request_key' => $data['request_key'], 'store_id' => $location->store_id, 'inventory_location_id' => $location->id, 'salesperson_id' => $person->id, 'created_by' => Auth::id(), 'customer_id' => $customer?->id, 'subtotal' => $subtotal, 'discount' => $discount, 'total' => $subtotal - $discount, 'cogs' => $cogs, 'gross_profit' => $subtotal - $discount - $cogs, 'payment_method' => $data['payment_method'], 'marketing_source' => $data['marketing_source'] ?? null, 'campaign_label' => $data['campaign_label'] ?? null, 'promo_code' => $data['promo_code'] ?? null, 'status' => 'completed', 'sold_at' => now()]);
+            $sale = Sale::create(['request_key' => $data['request_key'], 'store_id' => $location->store_id, 'inventory_location_id' => $location->id, 'salesperson_id' => $person->id, 'created_by' => Auth::id(), 'customer_id' => $customer?->id, 'subtotal' => $subtotal, 'discount' => $discount, 'total' => $subtotal - $discount, 'cogs' => $cogs, 'gross_profit' => $subtotal - $discount - $cogs, 'payment_method' => $data['payment_method'], 'marketing_source' => $data['marketing_source'] ?? null, 'campaign_label' => $data['campaign_label'] ?? null, 'promo_code' => $data['promo_code'] ?? null, 'campaign_id' => $attribution['campaign_id'], 'source_id' => $attribution['channel_id'], 'status' => 'completed', 'sold_at' => now()]);
             foreach ($rows as $i => $row) {
                 $row['discount'] = $discounts[$i];
                 $row['total'] -= $row['discount'];
@@ -72,9 +73,10 @@ class SalesService
                 $item = $sale->items()->create($row);
                 InventoryMovement::create(['inventory_location_id' => $location->id, 'product_variant_id' => $item->product_variant_id, 'sale_item_id' => $item->id, 'type' => 'sale', 'quantity' => -$item->quantity, 'reserved_quantity' => 0, 'cost_total' => -$item->cogs, 'created_at' => now()]);
             }
+            app(MarketingAttributionService::class)->record($sale, $attribution);
             if ($customer) {
-                $source = $sale->marketing_source;
-                $campaign = $sale->campaign_label;
+                $source = $attribution['channel_name'] ?? $sale->marketing_source;
+                $campaign = $attribution['campaign_name'] ?? $sale->campaign_label;
                 $customer->update(['first_source' => $customer->first_source ?? $source, 'last_source' => $source ?? $customer->last_source, 'first_campaign' => $customer->first_campaign ?? $campaign, 'last_campaign' => $campaign ?? $customer->last_campaign]);
             }
             $this->audit->record('sale_completed', $sale, [], ['total' => $sale->total, 'cogs' => $sale->cogs, 'location_id' => $location->id]);

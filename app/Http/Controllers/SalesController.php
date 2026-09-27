@@ -6,6 +6,8 @@ use App\Http\Requests\SaleRequest;
 use App\Http\Requests\SaleReturnRequest;
 use App\Models\Customer;
 use App\Models\InventoryLocation;
+use App\Models\MarketingCampaign;
+use App\Models\MarketingChannel;
 use App\Models\ProductVariant;
 use App\Models\Sale;
 use App\Models\SaleReturn;
@@ -38,7 +40,7 @@ class SalesController extends Controller
         $initial = $old->map(fn ($row) => ['product_variant_id' => is_scalar($row['product_variant_id'] ?? null) ? (string) $row['product_variant_id'] : '', 'quantity' => is_scalar($row['quantity'] ?? null) ? (string) $row['quantity'] : '1'])->values()->all();
         $people = User::where('company_id', app(TenantContext::class)->id())->whereHas('role.permissions', fn ($q) => $q->where('permissions.name', 'manage_sales'))->orderBy('name')->limit(100)->get(['id', 'name']);
 
-        return view('sales.pos', ['locations' => $locations, 'people' => $people, 'variants' => $variants->map(fn ($v) => $this->option($v))->values()->all(), 'initialItems' => $initial, 'requestKey' => $this->requestKey($request)]);
+        return view('sales.pos', ['locations' => $locations, 'people' => $people, 'variants' => $variants->map(fn ($v) => $this->option($v))->values()->all(), 'initialItems' => $initial, 'requestKey' => $this->requestKey($request), 'campaigns' => MarketingCampaign::where('status', 'active')->orderBy('name')->limit(200)->get(), 'channels' => MarketingChannel::where('status', 'active')->orderBy('name')->limit(200)->get()]);
     }
 
     private function requestKey(Request $request): string
@@ -93,7 +95,7 @@ class SalesController extends Controller
     {
         Gate::authorize('view', $sale);
 
-        return view('sales.show', ['sale' => $sale->load(['store', 'customer', 'salesperson', 'items.returnItems', 'returns.items.saleItem'])]);
+        return view('sales.show', ['sale' => $sale->load(['store', 'customer', 'salesperson', 'items.returnItems', 'returns.items.saleItem', 'attribution'])]);
     }
 
     public function returnForm(Sale $sale, Request $request)
@@ -101,7 +103,7 @@ class SalesController extends Controller
         Gate::authorize('view', $sale);
         Gate::authorize('create', SaleReturn::class);
 
-        return view('sales.return', ['sale' => $sale->load('items.returnItems'), 'requestKey' => $this->requestKey($request)]);
+        return view('sales.return', ['sale' => $sale->load('items.returnItems'), 'requestKey' => $this->requestKey($request), 'campaigns' => MarketingCampaign::where('status', 'active')->orderBy('name')->limit(200)->get(), 'channels' => MarketingChannel::where('status', 'active')->orderBy('name')->limit(200)->get()]);
     }
 
     public function returnStore(Sale $sale, SaleReturnRequest $request, SalesService $service)

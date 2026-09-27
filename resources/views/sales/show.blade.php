@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('content')
+@if($sale->attribution)
+<p class="bg-white border rounded-xl p-4 mb-5 text-sm">Атрибуция: {{ $sale->attribution->channel_name ?? 'Источник неизвестен' }} · {{ $sale->attribution->campaign_name ?? 'Без кампании' }} · {{ ['promo'=>'Промокод','utm'=>'UTM','manual_campaign'=>'Кампания продавца','manual_channel'=>'Канал продавца','confirmed_history'=>'Подтверждённая история','unknown'=>'Не определена'][$sale->attribution->method] }}</p>
+@endif
 @include('sales.nav')
 <div class="flex flex-wrap justify-between gap-4 mb-7"><div><h1 class="text-3xl font-semibold">Продажа #{{ $sale->id }}</h1><p class="text-sm text-gray-500 mt-3">{{ $sale->store->name }} · {{ $sale->salesperson->name }} · {{ $sale->sold_at->timezone(auth()->user()->company->timezone)->format('d.m.Y H:i') }}</p></div>@can('create',App\Models\SaleReturn::class)<a class="self-start border bg-white rounded-xl px-5 py-3 text-sm" href="{{ route('sales.returns.create',$sale) }}">Оформить возврат</a>@endcan
 </div>

@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\Store;
 use App\Services\AuditService;
 use App\Services\BusinessAnalyticsService;
+use App\Services\MarketingAnalyticsService;
 use App\Support\AnalyticsPeriod;
 use App\Support\IntegerMoney;
 use Carbon\CarbonImmutable;
@@ -44,6 +45,7 @@ class AnalyticsController extends Controller
             $p = $data['period'];
             $company = $data['company'];
             $data['summary'] = $analytics->summary($p);
+            $data['marketing'] = app(MarketingAnalyticsService::class)->summary(new AnalyticsPeriod($p->from, $p->to, $p->timezone, null, $p->asOf));
             $data['previous'] = $analytics->summary($p->previous());
             $data['customers'] = $analytics->customerCounts($p);
             $data['stock'] = $analytics->stockSummary($p);

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 — 2026-09-28
+
+Phase 5 — Marketing:
+- Каналы, кампании, архив, UTM и промокоды; подтверждённая атрибуция в POS и legacy-подтверждение без переписывания продаж.
+- Расходы вручную и атомарный CSV импорт с idempotency, tenant/demo защитой и аудитом.
+- Campaign/channel KPI: net revenue/COGS/profit, Marketing Profit, ROAS, CAC, чеки, покупатели, repeat revenue и LTV; unknown revenue отдельно.
+- First/last UTM touch в карточке клиента и маркетинговые карточки общего dashboard.
+- Тестовый маркетинг в обеих локальных компаниях; 95 tests / 1868 assertions, browser expense/KPI и mobile 390 px.
+- XLSX, рекламные API, storefront tracking и live MySQL/Plesk ещё не проверены/не подключены.
+
+Дальше: Phase 6 — интернет-магазин, корзина, заказы и резервы.
+
 ## 0.5.1 — 2026-09-28
 
 - Добавлена локальная команда retail:sample-data для заполнения выбранной компании вымышленными товарами, остатками, продажами и возвратами.

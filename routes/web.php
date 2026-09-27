@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLocationController;
+use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\SalesController;
@@ -33,6 +34,18 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
         Route::get('/sales/{sale}', [SalesController::class, 'show'])->name('sales.show');
         Route::get('/sales/{sale}/returns/create', [SalesController::class, 'returnForm'])->name('sales.returns.create');
         Route::post('/sales/{sale}/returns', [SalesController::class, 'returnStore'])->name('sales.returns.store');
+    });
+    Route::middleware('permission:manage_marketing')->group(function (): void {
+        Route::get('/marketing', [MarketingController::class, 'index'])->name('marketing.index');
+        Route::post('/marketing/channels/defaults', [MarketingController::class, 'defaults'])->name('marketing.defaults');
+        Route::get('/marketing/spends', [MarketingController::class, 'spends'])->name('marketing.spends');
+        Route::post('/marketing/spends', [MarketingController::class, 'spendStore'])->name('marketing.spend.store');
+        Route::post('/marketing/spends/import', [MarketingController::class, 'import'])->name('marketing.spend.import');
+        Route::post('/marketing/attributions', [MarketingController::class, 'attributionStore'])->name('marketing.attribution.store');
+        Route::get('/marketing/{kind}', [MarketingController::class, 'records'])->whereIn('kind', ['channels', 'campaigns'])->name('marketing.records');
+        Route::post('/marketing/{kind}', [MarketingController::class, 'save'])->whereIn('kind', ['channels', 'campaigns'])->name('marketing.store');
+        Route::get('/marketing/{kind}/{record}/edit', [MarketingController::class, 'edit'])->whereIn('kind', ['channels', 'campaigns'])->whereNumber('record')->name('marketing.edit');
+        Route::patch('/marketing/{kind}/{record}', [MarketingController::class, 'save'])->whereIn('kind', ['channels', 'campaigns'])->whereNumber('record')->name('marketing.update');
     });
     Route::resource('customers', CustomerController::class)->except('destroy')->middleware('permission:manage_customers');
     Route::view('/workspace', 'workspace')->name('workspace');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
+use App\Models\MarketingTouch;
 use App\Services\AuditService;
 use App\Services\CustomerMetricsService;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class CustomerController extends Controller
     {
         Gate::authorize('view', $customer);
 
-        return view('customers.show', ['customer' => $customer, 'metrics' => $metrics->metrics($customer), 'sales' => $customer->sales()->with('store')->withSum('returns', 'amount')->latest('id')->paginate(20)]);
+        return view('customers.show', ['customer' => $customer, 'metrics' => $metrics->metrics($customer), 'firstTouch' => MarketingTouch::where('customer_id', $customer->id)->orderBy('touched_at')->orderBy('id')->first(), 'lastTouch' => MarketingTouch::where('customer_id', $customer->id)->orderByDesc('touched_at')->orderByDesc('id')->first(), 'sales' => $customer->sales()->with('store')->withSum('returns', 'amount')->latest('id')->paginate(20)]);
     }
 
     public function edit(Customer $customer)
@@ -61,6 +62,6 @@ class CustomerController extends Controller
             $audit->record('customer_updated', $customer, $before, ['status' => $customer->status]);
         });
 
-        return redirect()->route('customers.show',$customer)->with('status','Покупатель сохранён.');
+        return redirect()->route('customers.show', $customer)->with('status', 'Покупатель сохранён.');
     }
 }

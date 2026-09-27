@@ -24,6 +24,11 @@ class Sale extends Model
         static::deleting(fn () => throw new \LogicException('Sale history must be retained.'));
     }
 
+    public function attribution()
+    {
+        return $this->hasOne(SaleAttribution::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);

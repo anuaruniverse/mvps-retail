@@ -57,4 +57,18 @@ class SampleDataTest extends FoundationTestCase
         }
         $this->assertNull(app(TenantContext::class)->id());
     }
+
+    public function test_sample_marketing_populates_confirmed_campaigns_without_duplicate_loads(): void
+    {
+        $owner = $this->member();
+        $this->artisan('retail:sample-data', ['company' => $owner->company_id])->assertSuccessful();
+        $this->artisan('retail:sample-marketing', ['company' => $owner->company_id])->assertSuccessful();
+        $this->artisan('retail:sample-marketing', ['company' => $owner->company_id])->assertSuccessful();
+        $this->assertDatabaseCount('marketing_campaigns', 3);
+        $this->assertDatabaseCount('marketing_spends', 6);
+        $this->assertDatabaseCount('sales', 258);
+        $this->assertDatabaseCount('sale_returns', 11);
+        $this->actingAs($owner)->get('/marketing')->assertOk()->assertViewHas('summary', fn ($r) => $r['orders'] === 18 && $r['new_customers'] === 9 && $r['spend'] === 24000000 && $r['revenue'] > 0 && $r['unattributed_revenue'] > 0);
+        $this->assertNull(app(TenantContext::class)->id());
+    }
 }
