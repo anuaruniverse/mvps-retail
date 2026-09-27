@@ -10,7 +10,10 @@
 @if(auth()->user()->hasPermission('view_dashboard'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('dashboard') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('dashboard') }}">Обзор бизнеса</a>
 @endif
 
-@foreach(['Продажи', 'Товары', 'Склад', 'Клиенты', 'Маркетинг', 'Интернет-магазин', 'AI Copilot', 'Отчёты'] as $module)<div class="px-3 py-2.5 text-gray-400 flex justify-between"><span>{{ $module }}</span><span class="text-[10px]">Скоро</span></div>
+@if(auth()->user()->hasPermission('manage_products'))
+<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('products.*', 'variants.*', 'taxonomy.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('products.index') }}">Товары</a>
+@endif
+@foreach(['Продажи', 'Склад', 'Клиенты', 'Маркетинг', 'Интернет-магазин', 'AI Copilot', 'Отчёты'] as $module)<div class="px-3 py-2.5 text-gray-400 flex justify-between"><span>{{ $module }}</span><span class="text-[10px]">Скоро</span></div>
 @endforeach
 
 @if(auth()->user()->hasPermission('manage_settings'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('company.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('company.edit', auth()->user()->company_id) }}">Настройки</a>

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — 2026-09-28
+
+Phase 1 — Catalog:
+- Tenant categories/brands с созданием, редактированием, архивом и 10 стандартными категориями.
+- Каталог и карточка товара, редактирование, поиск/фильтры и архив без удаления history.
+- Варианты размеров/цветов, SKU, точные цены в тиынах, compare price и barcode scanner input.
+- Tenant unique constraints, композитные FK, policies, nested binding и demo write protection.
+- Private GD/WebP фотографии + thumbnails через Laravel Filesystem, safe upload limits и cleanup on failure.
+- Транзакционный аудит изменений цен и статусов.
+- 32 tests / 178 assertions на PHP 8.3 + SQLite; production build Node.js 22, Pint и browser mobile проверка.
+
+Дальше: Phase 2 — магазины, склады, ledger, приёмки, перемещения, инвентаризация.
+
 ## 0.1.0 — 2026-09-28
 
 Phase 0 — Foundation:

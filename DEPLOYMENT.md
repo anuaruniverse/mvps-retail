@@ -1,6 +1,6 @@
 # Развёртывание на PS.kz / Plesk
 
-Это инструкция для будущего развёртывания; доступ к PS.kz, домену и GitHub пока не настроен. Текущая версия — Phase 0, без публичного демо.
+Это инструкция для будущего развёртывания; доступ к PS.kz, домену и GitHub пока не настроен. Текущая версия — Phase 0–1, без публичного демо.
 
 ## Подготовка релиза
 
@@ -11,7 +11,7 @@
 
 ## PHP, база и web root
 
-- Выберите PHP 8.2+ с расширениями Laravel и PDO MySQL. Текущий lock разрешён и протестирован на PHP 8.3.
+- Выберите PHP 8.2+ с расширениями Laravel, PDO MySQL и GD с WebP. Текущий lock разрешён и протестирован на PHP 8.3.
 - Создайте MySQL/MariaDB-базу и пользователя с доступом только к этой базе.
 - Document Root домена должен указывать строго на `<deployment-directory>/public`.
 - Включите HTTPS. Закрытые application files, `.env` и vendor должны оставаться вне document root.
@@ -61,7 +61,7 @@ RolePermissionSeeder нужен при первой установке; повт
 
 ## Демо и scheduler
 
-В Phase 0 нет DemoSeeder, demo login, demo reset и SQL dump. Не запускайте отсутствующие команды и не выдавайте обычную компанию за публичное демо. После Phase 8 добавьте процедуру безопасного seed/reset только tenant с `is_demo=true`.
+В Phase 0–1 нет DemoSeeder, demo login, demo reset и SQL dump. Не запускайте отсутствующие команды и не выдавайте обычную компанию за публичное демо. После Phase 8 добавьте процедуру безопасного seed/reset только tenant с `is_demo=true`.
 
 Для будущих заданий Scheduler настройте Plesk task раз в минуту:
 
@@ -80,3 +80,11 @@ RolePermissionSeeder нужен при первой установке; повт
 Перед migrations сохраните backup базы и файлов (uploads + приватный `.env`), зафиксируйте предыдущий commit и проверьте восстановление. При обновлении используйте maintenance mode, если deployment не атомарный. Для отката приложения верните предыдущий совместимый commit через Plesk Git, выполните Composer install и пересоздайте caches. Не запускайте `migrate:rollback` вслепую: откат текущей foundation migration удалит таблицы компаний и прав. Если новая схема несовместима, используйте заранее проверенный backup/recovery plan.
 
 На production запрещён `migrate:fresh`. Пользовательские данные не должны перезаписываться checkout из Git.
+
+## Каталог и uploads
+
+После обновления Phase 1 выполните `migrate --force`: создаются catalog tables, audit_logs и image query index; существующие companies/users сохраняются. Стандартные категории добавляются отдельно внутри компании через UI, без production demo seed.
+
+Для фото включите GD/WebP и проверьте PHP `upload_max_filesize` ≥4M, `post_max_size` ≥8M, `memory_limit` ≥128M с учётом лимитов хостинга. Приложение ограничивает входные размеры 2400 × 2400 px и количество фото на товар. Используется `CATALOG_IMAGE_DISK=local` (private storage), публичный storage symlink не требуется. Проверьте загрузку фото и появление миниатюры; не делайте private каталог публичным. Большие файлы, отвергнутые самим PHP/web server, требуют настройки Plesk, а не изменения application validation.
+
+При rollback код до Phase 1 не использует новые catalog tables; сохраняйте таблицы и uploads. Не запускайте down-migrations каталога для отката кода: они удаляют history. Новые товары и фотографии должны пережить deployment.

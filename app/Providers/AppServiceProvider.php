@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Company;
+use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
+use App\Policies\CatalogPolicy;
 use App\Policies\CompanyPolicy;
 use App\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -21,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Company::class, CompanyPolicy::class);
+        foreach ([Product::class, ProductVariant::class, ProductImage::class, Category::class, Brand::class] as $model) {
+            Gate::policy($model, CatalogPolicy::class);
+        }
         RateLimiter::for('auth', fn (Request $request) => [Limit::perMinute(10)->by($request->ip()), Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip())]);
     }
 }
