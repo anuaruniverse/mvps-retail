@@ -1,0 +1,82 @@
+# Развёртывание на PS.kz / Plesk
+
+Это инструкция для будущего развёртывания; доступ к PS.kz, домену и GitHub пока не настроен. Текущая версия — Phase 0, без публичного демо.
+
+## Подготовка релиза
+
+1. Выполните тесты, Pint и сборку локально на поддерживаемой версии Node.js. `public/build` включён в Git; `npm run dev` на production не нужен.
+2. Убедитесь, что `.env`, API keys, SQLite, backups и пользовательские uploads не попали в Git.
+3. Создайте GitHub repository, добавьте remote и отправьте `main` и `develop`. Remote URL задаёт владелец проекта. `main` предназначен для production, `develop` для разработки.
+4. В Plesk Git подключите репозиторий и production branch `main`. Используйте проверенный commit/release; не включайте автоматический deploy непроверенных изменений.
+
+## PHP, база и web root
+
+- Выберите PHP 8.2+ с расширениями Laravel и PDO MySQL. Текущий lock разрешён и протестирован на PHP 8.3.
+- Создайте MySQL/MariaDB-базу и пользователя с доступом только к этой базе.
+- Document Root домена должен указывать строго на `<deployment-directory>/public`.
+- Включите HTTPS. Закрытые application files, `.env` и vendor должны оставаться вне document root.
+- `storage/` и `bootstrap/cache/` должны быть writable для PHP, без прав 777.
+
+## Environment
+
+Создайте `.env` средствами Plesk вне Git:
+
+```dotenv
+APP_NAME="MVPs Retail"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://mvps.kz
+APP_LOCALE=ru
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=your_database
+DB_USERNAME=your_database_user
+DB_PASSWORD=
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+FILESYSTEM_DISK=local
+```
+
+Введите DB_PASSWORD приватно в Plesk. APP_KEY создайте `key:generate` **один раз**, не меняйте при обновлениях. AI keys пока не используются; когда появятся, они останутся только в environment.
+
+## Composer и Artisan без обязательного SSH
+
+Используйте доступные функции Plesk Composer/Laravel Toolkit или разовые Scheduled Tasks с абсолютным путём к PHP и `artisan`. Проверьте их наличие для вашего тарифа: эта инструкция не предполагает, что SSH или Toolkit обязательно доступны. Если механизмов нет, запросите у поддержки PS.kz поддерживаемый способ запуска Composer и Artisan; не создавайте публичный HTTP endpoint для миграций.
+
+В каталоге release:
+
+```sh
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+php artisan migrate --force
+php artisan db:seed --class=RolePermissionSeeder --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+RolePermissionSeeder нужен при первой установке; повторная загрузка восстановит стандартные permissions. Последующие migrations не требуют автоматического повторного seed. Production не использует queue worker.
+
+## Демо и scheduler
+
+В Phase 0 нет DemoSeeder, demo login, demo reset и SQL dump. Не запускайте отсутствующие команды и не выдавайте обычную компанию за публичное демо. После Phase 8 добавьте процедуру безопасного seed/reset только tenant с `is_demo=true`.
+
+Для будущих заданий Scheduler настройте Plesk task раз в минуту:
+
+```sh
+/absolute/path/to/php /absolute/path/to/app/artisan schedule:run
+```
+
+Заданий AI Daily Brief сейчас нет. Проверьте список через `php artisan schedule:list`. Для будущих tenant jobs контекст компании должен задаваться явно; каждый запуск должен иметь ограниченную длительность и не требовать постоянных processes.
+
+## Проверка после deploy
+
+Проверьте landing, регистрацию новой тестовой компании, вход/выход и сохранение профиля. Проверьте, что чужой company ID даёт 404, permission блокирует настройки, HTTPS cookie установлен, private files недоступны, assets загружаются без Node, логи не содержат секретов. До real pilot прогоните тесты на отдельной MySQL/MariaDB базе; SQLite-проверка не заменяет это.
+
+## Backup и rollback
+
+Перед migrations сохраните backup базы и файлов (uploads + приватный `.env`), зафиксируйте предыдущий commit и проверьте восстановление. При обновлении используйте maintenance mode, если deployment не атомарный. Для отката приложения верните предыдущий совместимый commit через Plesk Git, выполните Composer install и пересоздайте caches. Не запускайте `migrate:rollback` вслепую: откат текущей foundation migration удалит таблицы компаний и прав. Если новая схема несовместима, используйте заранее проверенный backup/recovery plan.
+
+На production запрещён `migrate:fresh`. Пользовательские данные не должны перезаписываться checkout из Git.
