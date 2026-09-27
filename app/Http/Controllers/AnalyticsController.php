@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AnalyticsFilterRequest;
 use App\Http\Requests\AnalyticsSettingsRequest;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Store;
 use App\Services\AuditService;
@@ -33,7 +34,7 @@ class AnalyticsController extends Controller
             $stores = $stores->merge(Store::whereKey($period->store)->get(['id', 'name']));
         }
 
-        return ['period' => $period, 'company' => Company::findOrFail($request->user()->company_id), 'stores' => $stores];
+        return ['hasSampleData' => AuditLog::where('action', 'sample_data_loaded')->exists(), 'period' => $period, 'company' => Company::findOrFail($request->user()->company_id), 'stores' => $stores];
     }
 
     public function dashboard(AnalyticsFilterRequest $request, BusinessAnalyticsService $analytics)
