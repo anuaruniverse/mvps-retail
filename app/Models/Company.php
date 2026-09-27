@@ -11,11 +11,11 @@ class Company extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'legal_name', 'bin', 'country', 'city', 'currency', 'timezone', 'logo', 'phone', 'email'];
+    protected $fillable = ['name', 'legal_name', 'bin', 'country', 'city', 'currency', 'timezone', 'logo', 'phone', 'email', 'analytics_dead_days', 'analytics_fast_units', 'analytics_normal_units'];
 
     protected function casts(): array
     {
-        return ['is_demo' => 'boolean'];
+        return ['is_demo' => 'boolean', 'analytics_dead_days' => 'integer', 'analytics_fast_units' => 'integer', 'analytics_normal_units' => 'integer'];
     }
 
     protected static function booted(): void

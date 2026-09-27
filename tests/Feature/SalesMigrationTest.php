@@ -19,7 +19,7 @@ class SalesMigrationTest extends TestCase
             $files = glob(database_path('migrations/*.php'));
             sort($files);
             foreach ($files as $file) {
-                if (! str_ends_with($file, '000006_create_sales.php')) {
+                if (basename($file) < '2026_09_28_000006_create_sales.php') {
                     (require $file)->up();
                 }
             }

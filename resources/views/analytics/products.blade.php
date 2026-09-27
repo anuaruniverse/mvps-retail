@@ -1,0 +1,19 @@
+@extends('layouts.app')
+@section('title','Аналитика товаров — MVPs Retail')
+@section('content')
+@include('analytics.nav')
+<h1 class="text-3xl font-semibold mb-3">Товары: продажи и капитал в остатках</h1><p class="text-sm text-gray-500 mb-7">Показатели по каждому SKU. Откройте строку товара, чтобы увидеть скорость продаж и запас в днях.</p>
+@include('analytics.filter')
+<div class="bg-white border rounded-2xl overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-4">Товар / SKU</th><th class="p-4">Продано / возврат</th><th class="p-4">Выручка</th><th class="p-4">Прибыль / маржа</th><th class="p-4">Остаток / стоимость</th><th class="p-4">Скорость</th></tr></thead><tbody class="divide-y">
+@forelse($rows as $row)
+@php($last=$row->last_sale_at ? Carbon\CarbonImmutable::parse($row->last_sale_at,'UTC') : null)
+@php($net=max(0,(int)$row->net_units))
+<tr><td class="p-4 min-w-64"><details><summary class="cursor-pointer font-semibold">{{ $row->product_name }}</summary><div class="text-xs text-gray-500 space-y-2 mt-3"><p>{{ $row->category_name ?? 'Без категории' }} · {{ $row->size }} / {{ $row->color }}</p><p>Себестоимость: {{ App\Support\Money::format($row->cogs) }}</p><p>В резерве: {{ $row->reserved }} · Доступно: {{ $row->available }}</p><p>Последняя продажа: {{ $last ? $last->timezone($company->timezone)->format('d.m.Y') : 'Продаж не было' }}</p><p>Дней без продаж: {{ $last ? max(0,(int)$last->diffInDays($period->asOf)) : '—' }}</p><p>Средние продажи в день: {{ App\Support\AnalyticsNumbers::decimal(App\Support\AnalyticsNumbers::ratio($net,$period->days,100)) }} шт.</p><p>Запас в днях: {{ $net>0 ? App\Support\AnalyticsNumbers::ratio(max(0,(int)$row->available),$net,$period->days) : '—' }}</p><p>Sell-through: {{ $row->net_units>=0 ? App\Support\AnalyticsNumbers::decimal(App\Support\AnalyticsNumbers::ratio($row->net_units,$row->supply),'%') : '—' }}</p><p>База sell-through: {{ $row->supply }} шт.</p></div></details><p class="text-xs text-gray-500 mt-2">{{ $row->sku }}{{ $row->status === 'archived' ? ' · Архив' : '' }}</p></td>
+<td class="p-4 whitespace-nowrap">{{ $row->units_sold }} / {{ $row->units_returned }}<p class="text-xs text-gray-500 mt-1">Чистое количество: {{ $row->net_units }}</p></td><td class="p-4 whitespace-nowrap">{{ App\Support\Money::format($row->revenue) }}</td><td class="p-4 whitespace-nowrap">{{ App\Support\Money::format($row->profit) }}<p class="text-xs text-gray-500 mt-1">{{ App\Support\AnalyticsNumbers::decimal(App\Support\AnalyticsNumbers::ratio($row->profit,$row->revenue),'%') }}</p></td><td class="p-4 whitespace-nowrap">{{ $row->on_hand }} шт.<p class="text-xs text-gray-500 mt-1">{{ App\Support\Money::format($row->stock_value) }}</p></td><td class="p-4"><span class="text-xs rounded-full px-3 py-2 {{ $row->classification==='DEAD' ? 'bg-amber-50 text-amber-800' : 'bg-green-50 text-green-800' }}">{{ ['FAST'=>'Быстро','NORMAL'=>'Нормально','SLOW'=>'Медленно','DEAD'=>'Залежавшийся'][$row->classification] }}</span></td></tr>
+@empty
+<tr><td colspan="6" class="p-10 text-gray-500 text-center">Нет товаров по выбранным условиям.</td></tr>
+@endforelse
+
+</tbody></table></div><div class="mt-6">{{ $rows->links() }}</div>
+<p class="text-xs text-gray-500 mt-6">Скорость нормирована на 30 дней: быстро от {{ $company->analytics_fast_units }} шт., нормально от {{ $company->analytics_normal_units }} шт. Залежавшийся — положительный остаток без продаж от {{ $company->analytics_dead_days }} дней; для SKU без продаж отсчёт начинается с первого поступления. Запас в днях рассчитан по текущему доступному остатку и чистым продажам периода. Sell-through = чистые продажи / (остаток на начало периода + положительные поступления без возвратов). Внутренние перемещения не увеличивают базу компании; при фильтре магазина входящие перемещения учитываются. При отсутствующей базе показатель не рассчитывается.</p>
+@endsection

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CompanyController;
@@ -35,7 +36,19 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     });
     Route::resource('customers', CustomerController::class)->except('destroy')->middleware('permission:manage_customers');
     Route::view('/workspace', 'workspace')->name('workspace');
-    Route::view('/dashboard', 'dashboard')->middleware('permission:view_dashboard')->name('dashboard');
+    Route::middleware('permission:view_dashboard')->group(function (): void {
+        Route::get('/dashboard', [AnalyticsController::class, 'dashboard'])->name('dashboard');
+        Route::get('/analytics/products', [AnalyticsController::class, 'products'])->name('analytics.products');
+        Route::get('/analytics/stores', [AnalyticsController::class, 'stores'])->name('analytics.stores');
+        Route::get('/analytics/stores/{store}', [AnalyticsController::class, 'store'])->name('analytics.store');
+        Route::get('/analytics/employees', [AnalyticsController::class, 'employees'])->name('analytics.employees');
+        Route::get('/analytics/low-stock', [AnalyticsController::class, 'stock'])->name('analytics.low');
+        Route::get('/analytics/dead-stock', [AnalyticsController::class, 'stock'])->name('analytics.dead');
+        Route::get('/analytics/sizes', [AnalyticsController::class, 'dimensions'])->name('analytics.sizes');
+        Route::get('/analytics/colors', [AnalyticsController::class, 'dimensions'])->name('analytics.colors');
+        Route::get('/analytics/settings', [AnalyticsController::class, 'settings'])->middleware('permission:manage_settings')->name('analytics.settings');
+        Route::patch('/analytics/settings', [AnalyticsController::class, 'updateSettings'])->middleware('permission:manage_settings')->name('analytics.settings.update');
+    });
     Route::get('/companies/{company}/settings', [CompanyController::class, 'edit'])->name('company.edit');
     Route::patch('/companies/{company}', [CompanyController::class, 'update'])->name('company.update');
     Route::middleware('permission:manage_products')->scopeBindings()->group(function (): void {
