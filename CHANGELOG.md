@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — 2026-09-28
+
+Phase 3 — Sales:
+- POS: barcode + Enter, поиск, корзина, магазин/продавец, покупатель, скидка, оплата, промокод и ручной marketing source.
+- Immutable sales/items с snapshot цены и товара, точные line totals/COGS/gross profit и UUID idempotency.
+- Средневзвешенная себестоимость по месту хранения; ledger стоимости, сохранение стоимости перемещений и backfill Phase 2.
+- Частичные возвраты с проверкой количества, исходной скидкой/COGS, восстановлением stock и net показателей.
+- Клиенты, архив, история, LTV/net revenue/profit/average check, первая/последняя покупка и ручные источники.
+- Tenant policies/composite FK, demo protection, atomic stock/audit и контракт будущей интеграции без фискализации.
+- 68 tests / 1455 assertions на PHP 8.3/SQLite; Pint, Composer validation, build/caches, browser sale/return/customer и mobile POS 390 px.
+- Live MySQL/MariaDB и PS.kz/Plesk ещё требуют проверки. Реальные платежи/выплаты не выполняются.
+
+Дальше: Phase 4 — dashboard и бизнес-аналитика.
+
 ## 0.3.0 — 2026-09-28
 
 Phase 2 — Inventory:

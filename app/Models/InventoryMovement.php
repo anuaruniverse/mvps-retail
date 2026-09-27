@@ -14,11 +14,11 @@ class InventoryMovement extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['inventory_location_id', 'product_variant_id', 'inventory_document_item_id', 'type', 'quantity', 'reserved_quantity', 'unit_cost', 'created_at'];
+    protected $fillable = ['inventory_location_id', 'product_variant_id', 'inventory_document_item_id', 'sale_item_id', 'sale_return_item_id', 'type', 'quantity', 'reserved_quantity', 'unit_cost', 'cost_total', 'created_at'];
 
     protected function casts(): array
     {
-        return ['type' => InventoryMovementType::class, 'quantity' => 'integer', 'reserved_quantity' => 'integer', 'unit_cost' => 'integer', 'created_at' => 'datetime'];
+        return ['type' => InventoryMovementType::class, 'quantity' => 'integer', 'reserved_quantity' => 'integer', 'unit_cost' => 'integer', 'cost_total' => 'integer', 'created_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -54,5 +54,15 @@ class InventoryMovement extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(InventoryDocumentItem::class, 'inventory_document_item_id');
+    }
+
+    public function saleItem(): BelongsTo
+    {
+        return $this->belongsTo(SaleItem::class);
+    }
+
+    public function saleReturnItem(): BelongsTo
+    {
+        return $this->belongsTo(SaleReturnItem::class);
     }
 }

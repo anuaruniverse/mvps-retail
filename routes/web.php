@@ -3,11 +3,13 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLocationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\SalesController;
 use App\Http\Controllers\TaxonomyController;
 use App\Http\Controllers\VariantController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +23,17 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', 'tenant'])->group(function (): void {
+    Route::middleware('permission:manage_sales')->group(function (): void {
+        Route::get('/pos', [SalesController::class, 'create'])->name('pos');
+        Route::get('/pos/lookup', [SalesController::class, 'lookup'])->name('pos.lookup');
+        Route::get('/pos/customers', [SalesController::class, 'customers'])->name('pos.customers');
+        Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+        Route::post('/sales', [SalesController::class, 'store'])->name('sales.store');
+        Route::get('/sales/{sale}', [SalesController::class, 'show'])->name('sales.show');
+        Route::get('/sales/{sale}/returns/create', [SalesController::class, 'returnForm'])->name('sales.returns.create');
+        Route::post('/sales/{sale}/returns', [SalesController::class, 'returnStore'])->name('sales.returns.store');
+    });
+    Route::resource('customers', CustomerController::class)->except('destroy')->middleware('permission:manage_customers');
     Route::view('/workspace', 'workspace')->name('workspace');
     Route::view('/dashboard', 'dashboard')->middleware('permission:view_dashboard')->name('dashboard');
     Route::get('/companies/{company}/settings', [CompanyController::class, 'edit'])->name('company.edit');

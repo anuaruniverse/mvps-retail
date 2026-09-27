@@ -30,7 +30,7 @@ class InventoryController extends Controller
     public function movements(Request $request): View
     {
         $filters = $this->filters($request);
-        $movements = InventoryMovement::with(['location', 'variant.product', 'item.inventoryDocument'])->when($filters['location'] ?? null, fn ($q, $id) => $q->where('inventory_location_id', $id))->when($filters['q'] ?? null, fn ($q, $search) => $q->whereHas('variant', fn ($q) => $q->where(fn ($q) => $q->where('sku', 'like', '%'.$search.'%')->orWhere('barcode', $search))))->latest('id')->paginate(50)->withQueryString();
+        $movements = InventoryMovement::with(['location', 'variant.product', 'item.inventoryDocument', 'saleItem', 'saleReturnItem.saleItem'])->when($filters['location'] ?? null, fn ($q, $id) => $q->where('inventory_location_id', $id))->when($filters['q'] ?? null, fn ($q, $search) => $q->whereHas('variant', fn ($q) => $q->where(fn ($q) => $q->where('sku', 'like', '%'.$search.'%')->orWhere('barcode', $search))))->latest('id')->paginate(50)->withQueryString();
 
         return view('inventory.movements', ['movements' => $movements, 'locations' => InventoryLocation::orderBy('name')->get(), 'filters' => $filters]);
     }

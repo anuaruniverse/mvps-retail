@@ -24,8 +24,8 @@ final class Money
 
     public static function format(int $minor): string
     {
-        $whole = preg_replace('/\B(?=(\d{3})+(?!\d))/', ' ', (string) intdiv($minor, 100));
+        $whole = preg_replace('/\B(?=(\d{3})+(?!\d))/', ' ', (string) abs(intdiv($minor, 100)));
 
-        return $whole.($minor % 100 ? ','.str_pad((string) ($minor % 100), 2, '0', STR_PAD_LEFT) : '').' ₸';
+        return ($minor < 0 ? '-' : '').$whole.($minor % 100 ? ','.str_pad((string) abs($minor % 100), 2, '0', STR_PAD_LEFT) : '').' ₸';
     }
 }

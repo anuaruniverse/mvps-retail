@@ -2,20 +2,27 @@
 
 namespace App\Providers;
 
+use App\Contracts\SaleExport;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Company;
+use App\Models\Customer;
 use App\Models\InventoryDocument;
 use App\Models\InventoryLocation;
 use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\Sale;
+use App\Models\SaleReturn;
 use App\Models\Store;
 use App\Models\Warehouse;
 use App\Policies\CatalogPolicy;
 use App\Policies\CompanyPolicy;
+use App\Policies\CustomerPolicy;
 use App\Policies\InventoryPolicy;
+use App\Policies\SalesPolicy;
+use App\Services\NonFiscalSaleExport;
 use App\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -28,11 +35,16 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->bind(SaleExport::class, NonFiscalSaleExport::class);
     }
 
     public function boot(): void
     {
         Gate::policy(Company::class, CompanyPolicy::class);
+        Gate::policy(Customer::class, CustomerPolicy::class);
+        foreach ([Sale::class, SaleReturn::class] as $model) {
+            Gate::policy($model, SalesPolicy::class);
+        }
         foreach ([Product::class, ProductVariant::class, ProductImage::class, Category::class, Brand::class] as $model) {
             Gate::policy($model, CatalogPolicy::class);
         }
