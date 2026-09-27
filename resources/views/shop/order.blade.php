@@ -1,0 +1,6 @@
+@extends('layouts.shop')
+@section('content')
+<div class="max-w-2xl mx-auto bg-white border rounded-3xl p-7"><p class="text-green-800 text-sm mb-3">Заказ № {{ $order->id }}</p><h1 class="text-3xl font-semibold mb-5">@include('online.status')</h1>
+@if($order->status==='reserved')<p class="text-gray-600 mb-5">Товары отложены до {{ $order->expires_at->timezone(\App\Models\Company::firstOrFail()->timezone)->format('d.m.Y H:i') }} (время магазина). Сохраните эту ссылку для проверки статуса. Магазин свяжется с вами для подтверждения получения.</p>@elseif($order->status==='expired')<p class="mb-5 text-gray-600">Срок резерва закончился. При наличии товара можно оформить новый заказ.</p>@endif
+@foreach($order->items as $item)<div class="border-t py-4"><p class="font-medium">{{ $item->product_name }}</p><p class="text-sm text-gray-500">{{ $item->size }} / {{ $item->color }} × {{ $item->quantity }}</p><p class="mt-2">{{ \App\Support\Money::format($item->total) }}</p></div>@endforeach<p class="border-t pt-5 text-xl">Товары: {{ \App\Support\Money::format($order->total) }}</p><a class="block mt-7 text-green-800" href="{{ route('shop.index',$shop->slug) }}">Вернуться в каталог →</a></div>
+@endsection

@@ -1,7 +1,14 @@
 @extends('layouts.app')
-@section('content')<p class="text-xs uppercase tracking-widest text-gray-500">Рабочее пространство</p><h1 class="text-3xl font-semibold mt-3">Здравствуйте, {{ auth()->user()->name }}.</h1><p class="text-gray-500 mt-3">Компания создана. Это начало вашей системы управления розницей.</p>
-<div class="mt-8 bg-white border border-gray-200 rounded-2xl p-7"><span class="text-xs bg-green-50 text-green-800 px-3 py-1 rounded-full">Новая компания</span><h2 class="text-xl font-semibold mt-5">Ваше пространство готово</h2><p class="text-gray-500 mt-3">Авторизация, компания и права доступа настроены. Следующим шагом станет подключение каталога товаров.</p><div class="mt-6 text-sm grid sm:grid-cols-3 gap-5"><div><p class="text-gray-400">Ваша роль</p><p class="font-semibold mt-1">{{ auth()->user()->role?->label ?? 'Не назначена' }}</p></div><div><p class="text-gray-400">Валюта</p><p class="font-semibold mt-1">{{ auth()->user()->company->currency }}</p></div><div><p class="text-gray-400">Часовой пояс</p><p class="font-semibold mt-1">{{ auth()->user()->company->timezone }}</p></div></div></div>
-@if(auth()->user()->hasPermission('manage_settings'))<a href="{{ route('company.edit', auth()->user()->company_id) }}" class="inline-block mt-6 rounded-xl bg-[#225b42] text-white px-5 py-3 text-sm">Заполнить профиль компании →</a>
-@endif
-
+@section('title','Моя компания — MVPs Retail')
+@section('content')
+<div class="page-heading"><div><p class="eyebrow">Ваше рабочее пространство</p><h1>Здравствуйте, {{ auth()->user()->name }}.</h1><p>Всё для работы магазина — в одном месте.</p></div><span class="rule-engine-badge">{{ auth()->user()->role?->label ?? 'Не назначена' }}</span></div>
+<div class="workspace-welcome"><div><p class="eyebrow">MVPs Retail / {{ auth()->user()->company->currency }}</p><h2>Меньше рутины.<br>Больше ясности.</h2><p>{{ auth()->user()->company->name }} · {{ auth()->user()->company->timezone }}</p>@if(auth()->user()->hasPermission('view_dashboard'))<a class="store-cta" href="{{ route('dashboard') }}">Посмотреть обзор <x-icon name="arrow"/></a>@endif</div><div class="welcome-orbit" aria-hidden="true"><span>Товары</span><span>Продажи</span><strong>mvps.</strong><span>Решения</span><span>Клиенты</span></div></div>
+<div class="workspace-shortcuts">@foreach([
+['permission'=>'manage_products','route'=>'products.index','icon'=>'box','title'=>'Единый каталог','description'=>'Товары, фотографии, размеры и цвета.'],
+['permission'=>'manage_sales','route'=>'pos','icon'=>'bag','title'=>'Начать продажу','description'=>'Быстро найти товар и оформить покупку.'],
+['permission'=>'manage_inventory','route'=>'inventory.index','icon'=>'stock','title'=>'Проверить склад','description'=>'Наличие, резервы и движение товаров.'],
+['permission'=>'manage_online_store','route'=>'online.index','icon'=>'globe','title'=>'Интернет-магазин','description'=>'Витрина, заказы и выдача покупок.'],
+['permission'=>'view_dashboard','route'=>'recommendations.index','icon'=>'spark','title'=>'Найти следующий шаг','description'=>'Рекомендации по закупкам и остаткам.'],
+['permission'=>'manage_marketing','route'=>'marketing.index','icon'=>'megaphone','title'=>'Оценить маркетинг','description'=>'Кампании, расходы и реальная прибыль.']
+] as $card)@if(auth()->user()->hasPermission($card['permission']))<a class="workspace-shortcut" href="{{ route($card['route']) }}"><x-icon :name="$card['icon']"/><h2>{{ $card['title'] }}</h2><p>{{ $card['description'] }}</p><span>Открыть <x-icon name="arrow"/></span></a>@endif @endforeach</div>
 @endsection

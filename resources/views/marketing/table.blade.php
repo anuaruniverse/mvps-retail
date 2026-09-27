@@ -1,0 +1,10 @@
+<div class="bg-white border rounded-2xl overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-4">Источник</th><th class="p-4">Расходы</th><th class="p-4">Выручка / COGS</th><th class="p-4">Валовая / после рекламы</th><th class="p-4">ROAS / CAC</th><th class="p-4">Продажи / покупатели</th><th class="p-4">Средний чек / LTV</th></tr></thead><tbody class="divide-y">
+@forelse($rows as $row)
+<tr><td class="p-4 min-w-48">{{ $row->name }}<p class="text-xs text-gray-500 mt-2">#{{ $row->id }} · {{ $row->status==='active' ? 'Активна' : 'Архив' }}{{ $kind==='campaigns' ? ' · '.$row->channel->name : '' }}</p><p class="text-xs text-gray-500 mt-2">Повторная выручка: {{ App\Support\Money::format((int)$row->repeat_revenue) }}</p></td>
+<td class="p-4 whitespace-nowrap">{{ App\Support\Money::format((int)$row->spend) }}</td><td class="p-4 whitespace-nowrap">{{ App\Support\Money::format((int)$row->revenue) }}<p class="text-gray-500 mt-2">{{ App\Support\Money::format((int)$row->cogs) }}</p></td><td class="p-4 whitespace-nowrap">{{ App\Support\Money::format((int)$row->profit) }}<p class="mt-2">{{ App\Support\Money::format((int)$row->profit-(int)$row->spend) }}</p></td>
+<td class="p-4 whitespace-nowrap">{{ App\Support\AnalyticsNumbers::decimal(App\Support\AnalyticsNumbers::ratio((int)$row->revenue,(int)$row->spend,100),'×') }}<p class="text-gray-500 mt-2">{{ $row->new_customers>0 ? App\Support\Money::format(intdiv((int)$row->spend,(int)$row->new_customers)) : '—' }}</p></td><td class="p-4 whitespace-nowrap">{{ $row->orders }} / {{ $row->customers }}<p class="text-gray-500 mt-2">Новых: {{ $row->new_customers }}</p></td>
+<td class="p-4 whitespace-nowrap">{{ $row->orders>0 ? App\Support\Money::format(intdiv((int)$row->revenue,(int)$row->orders)) : '—' }}<p class="text-gray-500 mt-2">{{ $row->customers>0 ? App\Support\Money::format(intdiv((int)$row->ltv_value,(int)$row->customers)) : '—' }}</p></td></tr>
+@empty
+<tr><td colspan="7" class="p-8 text-center text-gray-500">Нет источников. Добавьте каналы и кампании.</td></tr>
+@endforelse
+</tbody></table></div>

@@ -1,3 +1,5 @@
 <?php
 
-// Scheduler tasks will be added in the corresponding product phases.
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('retail:expire-orders')->everyFiveMinutes()->withoutOverlapping();

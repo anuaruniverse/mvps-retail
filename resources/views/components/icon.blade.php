@@ -1,0 +1,26 @@
+@props(['name'=>'grid'])
+@php($paths = [
+'grid'=>'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'chart'=>'M4 19V5 M4 19h17 M8 15l4-5 4 2 5-7',
+'box'=>'m12 3 9 5v9l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v9 M7 5.8l9 5',
+'stock'=>'M3 21V8l9-5 9 5v13 M7 21V11h10v10 M7 15h10 M7 18h10',
+'bag'=>'M5 7h14l1 14H4L5 7z M8 8V6a4 4 0 0 1 8 0v2',
+'users'=>'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+'globe'=>'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M3 12h18 M12 3c5 5 5 13 0 18-5-5-5-13 0-18',
+'spark'=>'m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z',
+'megaphone'=>'m3 10 16-6v16L3 14v-4z M7 15l2 6h4l-2-5 M22 9v6',
+'settings'=>'M9 3h6l1 4 4 1v8l-4 1-1 4H9l-1-4-4-1V8l4-1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+'arrow'=>'M5 12h14 M13 6l6 6-6 6',
+'arrow-up'=>'M6 18 18 6 M6 6h12v12',
+'check'=>'m5 12 4 4L19 6',
+'close'=>'m6 6 12 12 M6 18 18 6',
+'menu'=>'M4 6h16 M4 12h16 M4 18h16',
+'logout'=>'M10 4H4v16h6 M10 12h11 M17 8l4 4-4 4',
+'search'=>'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
+'pin'=>'M19 10c0 6-7 11-7 11S5 16 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+'clock'=>'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2',
+'chevron'=>'m9 5 7 7-7 7',
+'wallet'=>'M20 8V5H4v15h16V8H4 M16 12h6v4h-6z',
+'shield'=>'m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3z m-4 9 3 3 5-6',
+])
+<svg {{ $attributes->merge(['class'=>'ui-icon']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $paths[$name] ?? $paths['grid'] }}"/></svg>

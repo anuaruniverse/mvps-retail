@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('content')
+@include('catalog.nav')
+<h1 class="text-3xl font-semibold mb-7">{{ $kind === 'brands' ? 'Редактировать бренд' : 'Редактировать категорию' }}</h1><form method="POST" action="{{ route('taxonomy.update', [$kind, $item->id]) }}" class="bg-white border rounded-2xl p-6 max-w-2xl space-y-5">@csrf @method('PATCH')<div><label for="name">Название</label><input id="name" name="name" value="{{ old('name', $item->name) }}" maxlength="120" required></div><div><label for="description">Описание</label><textarea id="description" name="description" class="w-full border rounded-xl p-3" maxlength="3000">{{ old('description', $item->description) }}</textarea></div><div><label for="status">Статус</label><select name="status" id="status" class="w-full border rounded-xl p-3"><option value="active" @selected(old('status', $item->status) === 'active')>Активный</option><option value="archived" @selected(old('status', $item->status) === 'archived')>Архив</option></select></div><button class="bg-[#225b42] text-white rounded-xl px-5 py-3">Сохранить</button></form>
+@endsection

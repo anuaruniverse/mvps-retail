@@ -1,24 +1,52 @@
 @extends('layouts.base')
 @section('body')
-<div x-data="{ menu: false }" class="min-h-screen lg:flex">
-<div class="lg:hidden bg-white border-b p-4 flex justify-between items-center"><a href="{{ route('workspace') }}" class="font-bold text-xl">mvps. retail</a><button @click="menu = !menu" :aria-expanded="menu" aria-controls="sidebar" class="border rounded-lg px-3 py-2">Меню</button></div>
-<aside id="sidebar" :class="menu ? 'block' : 'hidden'" x-cloak class="lg:block lg:w-64 bg-white border-r border-gray-200 p-6 shrink-0"><a href="{{ route('workspace') }}" class="text-2xl font-semibold">mvps<span class="text-[#358260]">.</span> <span class="text-xs text-gray-500">retail</span></a>
-<div class="mt-9 border rounded-xl p-3"><p class="text-xs text-gray-400 mb-1">Ваша компания</p><p class="font-semibold text-sm break-words">{{ auth()->user()->company->name }}</p>@if(auth()->user()->company->is_demo)<span class="text-xs text-amber-700">DEMO</span>
+@php
+$nav = [
+ ['label'=>'Рабочее пространство','items'=>[
+ ['route'=>'dashboard','active'=>'dashboard','label'=>'Обзор бизнеса','icon'=>'chart','permission'=>'view_dashboard'],
+ ['route'=>'workspace','active'=>'workspace','label'=>'Моя компания','icon'=>'grid','permission'=>null],
+ ]],
+ ['label'=>'Розница','items'=>[
+ ['route'=>'products.index','active'=>['products.*','variants.*','taxonomy.*'],'label'=>'Товары','icon'=>'box','permission'=>'manage_products'],
+ ['route'=>'inventory.index','active'=>['inventory.*','locations.*','stock-documents.*'],'label'=>'Склад','icon'=>'stock','permission'=>'manage_inventory'],
+ ['route'=>'pos','active'=>['pos','sales.*'],'label'=>'Продажи / POS','icon'=>'bag','permission'=>'manage_sales'],
+ ['route'=>'customers.index','active'=>'customers.*','label'=>'Клиенты','icon'=>'users','permission'=>'manage_customers'],
+ ['route'=>'online.index','active'=>'online.*','label'=>'Интернет-магазин','icon'=>'globe','permission'=>'manage_online_store'],
+ ]],
+ ['label'=>'Рост и решения','items'=>[
+ ['route'=>'analytics.products','active'=>'analytics.*','label'=>'Аналитика','icon'=>'chart','permission'=>'view_dashboard'],
+ ['route'=>'marketing.index','active'=>'marketing.*','label'=>'Маркетинг','icon'=>'megaphone','permission'=>'manage_marketing'],
+ ['route'=>'recommendations.index','active'=>'recommendations.*','label'=>'Рекомендации','icon'=>'spark','permission'=>'view_dashboard'],
+ ]],
+];
+$currentSection='Рабочее пространство';
+foreach($nav as $group) foreach($group['items'] as $item) if(request()->routeIs(...(array)$item['active'])) $currentSection=$item['label'];
+@endphp
+<div class="workspace-shell" x-data="{ menu: false, closeMenu() { this.menu=false; if(window.innerWidth<1024) this.$nextTick(() => this.$refs.menuButton.focus()); } }" @keydown.escape.window="if(menu) closeMenu()" @resize.window="menu=false">
+<a href="#main-content" class="skip-link">Перейти к содержимому</a>
+<button x-cloak x-show="menu" class="sidebar-scrim" @click="closeMenu()" aria-label="Закрыть меню"></button>
+<aside id="sidebar" class="workspace-sidebar" :class="{ 'is-open': menu }">
+<button x-ref="menuClose" class="sidebar-close icon-button" @click="closeMenu()" aria-label="Закрыть меню"><x-icon name="close"/></button>
+<a class="brand-lockup" href="{{ route('workspace') }}"><span class="brand-symbol">m<span>↗</span></span><span>mvps<span class="brand-dot">.</span><small>RETAIL OS</small></span></a>
+<div class="company-switch"><span class="company-avatar">{{ mb_substr(auth()->user()->company->name,0,1) }}</span><div><span class="eyebrow">Ваша компания</span><strong>{{ auth()->user()->company->name }}</strong></div>@if(auth()->user()->company->is_demo)<span class="nav-tag">DEMO</span>@endif</div>
+<nav aria-label="Основное меню" class="workspace-nav">
+@foreach($nav as $group)
+@if(collect($group['items'])->contains(fn($item)=>!$item['permission'] || auth()->user()->hasPermission($item['permission'])))
+<p class="nav-group-label">{{ $group['label'] }}</p>
+@foreach($group['items'] as $item)
+@if(!$item['permission'] || auth()->user()->hasPermission($item['permission']))
+<a class="nav-link {{ request()->routeIs(...(array)$item['active'])?'is-active':'' }}" href="{{ route($item['route']) }}" @if(request()->routeIs(...(array)$item['active'])) aria-current="page" @endif><x-icon :name="$item['icon']"/><span>{{ $item['label'] }}</span>@if($item['route']==='recommendations.index')<span class="nav-new">NEW</span>@endif</a>
 @endif
-</div>
-<nav aria-label="Основное меню" class="mt-7 space-y-2 text-sm"><a class="block rounded-lg px-3 py-3 {{ request()->routeIs('workspace') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('workspace') }}">Рабочее пространство</a>
-@if(auth()->user()->hasPermission('view_dashboard'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('dashboard') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('dashboard') }}">Обзор бизнеса</a>
-@endif
-
-@foreach(['Продажи', 'Товары', 'Склад', 'Клиенты', 'Маркетинг', 'Интернет-магазин', 'AI Copilot', 'Отчёты'] as $module)<div class="px-3 py-2.5 text-gray-400 flex justify-between"><span>{{ $module }}</span><span class="text-[10px]">Скоро</span></div>
 @endforeach
-
-@if(auth()->user()->hasPermission('manage_settings'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('company.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('company.edit', auth()->user()->company_id) }}">Настройки</a>
 @endif
+@endforeach
 </nav>
+<div class="sidebar-bottom">@if(auth()->user()->hasPermission('manage_settings'))<a class="nav-link {{ request()->routeIs('company.*')?'is-active':'' }}" href="{{ route('company.edit',auth()->user()->company_id) }}"><x-icon name="settings"/><span>Настройки</span></a>@endif
+<div class="sidebar-note"><span class="status-dot"></span> Весь магазин. Одна система.</div></div>
 </aside>
-<div class="flex-1 min-w-0"><header class="bg-white border-b px-6 lg:px-10 py-5 flex gap-3 justify-between items-center"><span class="text-sm text-gray-500">Весь магазин. Одна система.</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="text-sm text-gray-600 underline">Выйти</button></form></header><main class="p-6 lg:p-10 max-w-7xl">@if(session('status'))<p role="status" class="bg-green-50 rounded-xl p-4 mb-6 text-green-800">{{ session('status') }}</p>
-@endif
- @yield('content')</main></div></div>
-
+<div class="workspace-body" :inert="menu && window.innerWidth < 1024">
+<header class="workspace-header"><div class="header-location"><button class="icon-button mobile-menu" x-ref="menuButton" @click="menu=true; $nextTick(() => $refs.menuClose.focus())" :aria-expanded="menu" aria-controls="sidebar" aria-label="Меню"><x-icon name="menu"/></button><span class="header-app-name">Рабочее пространство</span><span class="header-divider">/</span><strong>{{ $currentSection }}</strong></div><div class="header-account"><span class="header-date">{{ now(auth()->user()->company->timezone)->translatedFormat('d F, Y') }}</span><span class="user-avatar" title="{{ auth()->user()->name }}">{{ mb_substr(auth()->user()->name,0,1) }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="icon-button" aria-label="Выйти" title="Выйти"><x-icon name="logout"/></button></form></div></header>
+<main id="main-content" class="workspace-main" tabindex="-1">@if(session('status'))<div role="status" class="ui-notice success"><x-icon name="check"/><p>{{ session('status') }}</p></div>@endif @yield('content')</main>
+<footer class="workspace-footer"><span>MVPs Retail</span><span>Данные, которые помогают действовать.</span></footer>
+</div></div>
 @endsection
