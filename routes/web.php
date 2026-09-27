@@ -9,12 +9,26 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLocationController;
 use App\Http\Controllers\MarketingController;
+use App\Http\Controllers\OnlineStoreController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\SalesController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TaxonomyController;
 use App\Http\Controllers\VariantController;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('shop/{shop}')->middleware('shop')->name('shop.')->group(function (): void {
+    Route::get('/', [StorefrontController::class, 'index'])->name('index');
+    Route::get('/products/{product}', [StorefrontController::class, 'product'])->whereNumber('product')->name('product');
+    Route::get('/images/{image}', [StorefrontController::class, 'image'])->whereNumber('image')->name('image');
+    Route::get('/cart', [StorefrontController::class, 'cart'])->name('cart');
+    Route::post('/cart', [StorefrontController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
+    Route::patch('/cart/{variant}', [StorefrontController::class, 'update'])->whereNumber('variant')->middleware('throttle:60,1')->name('cart.update');
+    Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout', [StorefrontController::class, 'place'])->middleware('throttle:10,1')->name('place');
+    Route::get('/orders/{token}', [StorefrontController::class, 'order'])->where('token', '[A-Za-z0-9]{64}')->name('order');
+});
 
 Route::view('/', 'welcome')->name('home');
 Route::middleware('guest')->group(function (): void {
@@ -25,6 +39,15 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', 'tenant'])->group(function (): void {
+    Route::prefix('online-store')->middleware('permission:manage_online_store')->name('online.')->group(function (): void {
+        Route::get('/', [OnlineStoreController::class, 'index'])->name('index');
+        Route::get('/settings', [OnlineStoreController::class, 'settings'])->name('settings');
+        Route::patch('/settings', [OnlineStoreController::class, 'save'])->name('save');
+        Route::get('/orders/{order}', [OnlineStoreController::class, 'show'])->name('show');
+        Route::post('/orders/{order}/complete', [OnlineStoreController::class, 'complete'])->middleware('permission:manage_sales')->name('complete');
+        Route::post('/orders/{order}/cancel', [OnlineStoreController::class, 'cancel'])->name('cancel');
+    });
+
     Route::middleware('permission:manage_sales')->group(function (): void {
         Route::get('/pos', [SalesController::class, 'create'])->name('pos');
         Route::get('/pos/lookup', [SalesController::class, 'lookup'])->name('pos.lookup');

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\InventoryMovement;
+use App\Models\OnlineOrder;
 use App\Models\Sale;
 use App\Services\AuditService;
 use App\Services\BusinessAnalyticsService;
@@ -70,5 +71,23 @@ class SampleDataTest extends FoundationTestCase
         $this->assertDatabaseCount('sale_returns', 11);
         $this->actingAs($owner)->get('/marketing')->assertOk()->assertViewHas('summary', fn ($r) => $r['orders'] === 18 && $r['new_customers'] === 9 && $r['spend'] === 24000000 && $r['revenue'] > 0 && $r['unattributed_revenue'] > 0);
         $this->assertNull(app(TenantContext::class)->id());
+    }
+
+    public function test_sample_storefront_creates_real_orders_once_and_refuses_production(): void
+    {
+        $owner = $this->member();
+        $this->artisan('retail:sample-data', ['company' => $owner->company_id])->assertSuccessful();
+        $this->artisan('retail:sample-storefront', ['company' => $owner->company_id])->assertSuccessful();
+        $this->artisan('retail:sample-storefront', ['company' => $owner->company_id])->assertSuccessful();
+        $this->assertNull(app(TenantContext::class)->id());
+        $this->assertDatabaseCount('storefronts', 1);
+        $this->assertDatabaseCount('online_orders', 4);
+        $this->assertDatabaseCount('sales', 241);
+        app(TenantContext::class)->set($owner->company_id);
+        $this->assertSame(2, OnlineOrder::where('status', 'reserved')->count());
+        $this->assertSame(2, (int) InventoryMovement::sum('reserved_quantity'));
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->artisan('retail:sample-storefront', ['company' => $owner->company_id])->assertFailed();
+        $this->assertDatabaseCount('online_orders', 4);
     }
 }

@@ -85,4 +85,12 @@ Alpine.data('retailPos', (initialItems, variants, lookupUrl, customerUrl, locati
         catch { this.message='Не удалось загрузить покупателей.'; }
     }
 }));
+Alpine.data('shopVariants', (options) => ({
+    options, size: '', color: '',
+    init() { const first = options.find(v => v.available > 0) ?? options[0]; this.size = first?.size ?? ''; this.color = first?.color ?? ''; },
+    get sizes() { return [...new Set(this.options.map(v => v.size))]; },
+    get colors() { return [...new Set(this.options.filter(v => v.size === this.size).map(v => v.color))]; },
+    get selected() { return this.options.find(v => v.size === this.size && v.color === this.color); },
+    chooseSize() { if (!this.colors.includes(this.color)) this.color = this.colors[0] ?? ''; }
+}));
 Alpine.start();

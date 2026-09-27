@@ -20,7 +20,8 @@
 @if(auth()->user()->hasPermission('manage_customers'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('customers.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('customers.index') }}">Клиенты</a>@endif
 @if(auth()->user()->hasPermission('view_dashboard'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('analytics.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('analytics.products') }}">Аналитика</a>@endif
 @if(auth()->user()->hasPermission('manage_marketing'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('marketing.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('marketing.index') }}">Маркетинг</a>@endif
-@foreach(['Интернет-магазин', 'AI Copilot'] as $module)<div class="px-3 py-2.5 text-gray-400 flex justify-between"><span>{{ $module }}</span><span class="text-[10px]">Скоро</span></div>
+@if(auth()->user()->hasPermission('manage_online_store'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('online.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('online.index') }}">Интернет-магазин</a>@endif
+@foreach(['AI Copilot'] as $module)<div class="px-3 py-2.5 text-gray-400 flex justify-between"><span>{{ $module }}</span><span class="text-[10px]">Скоро</span></div>
 @endforeach
 
 @if(auth()->user()->hasPermission('manage_settings'))<a class="block rounded-lg px-3 py-3 {{ request()->routeIs('company.*') ? 'bg-green-50 text-green-800' : '' }}" href="{{ route('company.edit', auth()->user()->company_id) }}">Настройки</a>

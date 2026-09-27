@@ -14,7 +14,7 @@ class InventoryMovement extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['inventory_location_id', 'product_variant_id', 'inventory_document_item_id', 'sale_item_id', 'sale_return_item_id', 'type', 'quantity', 'reserved_quantity', 'unit_cost', 'cost_total', 'created_at'];
+    protected $fillable = ['inventory_location_id', 'product_variant_id', 'inventory_document_item_id', 'sale_item_id', 'sale_return_item_id', 'online_order_item_id', 'type', 'quantity', 'reserved_quantity', 'unit_cost', 'cost_total', 'created_at'];
 
     protected function casts(): array
     {
@@ -54,6 +54,11 @@ class InventoryMovement extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(InventoryDocumentItem::class, 'inventory_document_item_id');
+    }
+
+    public function onlineOrderItem(): BelongsTo
+    {
+        return $this->belongsTo(OnlineOrderItem::class);
     }
 
     public function saleItem(): BelongsTo

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Customer;
 use App\Models\InventoryLocation;
 use App\Models\InventoryMovement;
+use App\Models\OnlineOrder;
 use App\Models\ProductVariant;
 use App\Models\Sale;
 use App\Models\SaleReturn;
@@ -19,13 +20,17 @@ class SalesService
 {
     public function __construct(private InventoryLockService $locks, private InventoryValuationService $valuation, private AuditService $audit) {}
 
-    public function complete(array $data): Sale
+    public function complete(array $data, ?OnlineOrder $onlineOrder = null): Sale
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $onlineOrder) {
             // All stock readers run after the location lock, including in MySQL repeatable-read.
             $this->locks->lock([(int) $data['inventory_location_id']]);
             $existing = Sale::where('request_key', $data['request_key'])->lockForUpdate()->first();
             if ($existing) {
+                if ($onlineOrder && $onlineOrder->sale_id !== $existing->id) {
+                    throw ValidationException::withMessages(['order' => 'Ключ продажи занят. Заказ сохранён в резерве.']);
+                }
+
                 return $existing;
             }
             $location = InventoryLocation::with('store')->findOrFail($data['inventory_location_id']);
@@ -40,7 +45,7 @@ class SalesService
             if (! empty($data['customer_id']) && ! $customer) {
                 throw ValidationException::withMessages(['customer_id' => 'Покупатель недоступен.']);
             }
-            $attribution = app(MarketingAttributionService::class)->resolve($data);
+            $attribution = $onlineOrder?->attribution ?? app(MarketingAttributionService::class)->resolve($data);
             $rows = [];
             $subtotals = [];
             $variants = ProductVariant::with('product')->whereIn('id', array_column($data['items'], 'product_variant_id'))->get()->keyBy('id');
@@ -49,14 +54,16 @@ class SalesService
                 if (! $v || $v->status !== 'active' || $v->product?->status !== 'active') {
                     throw ValidationException::withMessages(['items.'.$i.'.product_variant_id' => 'Товар недоступен.']);
                 }
-                if ((int) $input['expected_unit_price'] !== $v->selling_price) {
+                $orderItem = $onlineOrder?->items->firstWhere('product_variant_id', $v->id);
+                $unitPrice = $orderItem?->unit_price ?? $v->selling_price;
+                if ((int) $input['expected_unit_price'] !== $unitPrice) {
                     throw ValidationException::withMessages(['items.'.$i.'.expected_unit_price' => 'Цена товара изменилась. Проверьте обновлённую корзину и оформите продажу снова.']);
                 }
                 $quantity = (int) $input['quantity'];
-                $subtotal = IntegerMoney::multiply($v->selling_price, $quantity);
+                $subtotal = IntegerMoney::multiply($unitPrice, $quantity);
                 $cost = $this->valuation->outgoingCost($location->id, $v->id, $quantity);
                 $subtotals[] = $subtotal;
-                $rows[] = ['product_variant_id' => $v->id, 'product_name' => $v->product->name, 'sku' => $v->sku, 'size' => $v->size, 'color' => $v->color, 'quantity' => $quantity, 'unit_price' => $v->selling_price, 'cost_basis' => intdiv($cost, $quantity), 'cogs' => $cost, 'total' => $subtotal];
+                $rows[] = ['product_variant_id' => $v->id, 'product_name' => $orderItem?->product_name ?? $v->product->name, 'sku' => $orderItem?->sku ?? $v->sku, 'size' => $orderItem?->size ?? $v->size, 'color' => $orderItem?->color ?? $v->color, 'quantity' => $quantity, 'unit_price' => $unitPrice, 'cost_basis' => intdiv($cost, $quantity), 'cogs' => $cost, 'total' => $subtotal];
             }
             $subtotal = array_reduce($subtotals, fn ($sum, $value) => IntegerMoney::add($sum, $value), 0);
             $discount = Money::minor($data['discount'] ?? '0');
