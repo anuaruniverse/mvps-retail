@@ -25,6 +25,7 @@ class VariantRequest extends FormRequest
             'sku' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/D', Rule::unique('product_variants', 'sku')->where('company_id', $tenant)->ignore($variant)],
             'barcode' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/D', Rule::unique('product_variants', 'barcode')->where('company_id', $tenant)->ignore($variant)],
             'size' => ['required', 'string', 'max:32', Rule::unique('product_variants', 'size')->where('product_id', $this->route('product')->id)->where('color', $this->input('color'))->ignore($variant)],
+            'reorder_point' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'], 'safety_stock' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'], 'lead_time_days' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
             'color' => ['required', 'string', 'max:64'], 'purchase_price' => $money, 'selling_price' => $money,
             'compare_price' => ['nullable', 'regex:/^\d{1,9}(?:[.,]\d{1,2})?$/D'], 'status' => ['required', Rule::in(['active', 'archived'])],
         ];

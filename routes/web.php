@@ -3,6 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\InventoryDocumentController;
+use App\Http\Controllers\InventoryLocationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\TaxonomyController;
@@ -36,5 +39,17 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
         Route::patch('/products/{product}/variants/{variant}', [VariantController::class, 'update'])->name('variants.update');
         Route::post('/products/{product}/images', [ProductImageController::class, 'store'])->name('images.store');
         Route::get('/products/{product}/images/{image}', [ProductImageController::class, 'show'])->name('images.show');
+    });
+    Route::middleware('permission:manage_inventory')->group(function (): void {
+        Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+        Route::get('/inventory/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
+        Route::get('/inventory/lookup', [InventoryController::class, 'lookup'])->name('inventory.lookup');
+        Route::resource('/inventory/locations', InventoryLocationController::class)->except(['show', 'destroy'])->parameters(['locations' => 'location']);
+        Route::get('/inventory/documents', [InventoryDocumentController::class, 'index'])->name('stock-documents.index');
+        Route::get('/inventory/documents/create', [InventoryDocumentController::class, 'create'])->name('stock-documents.create');
+        Route::post('/inventory/documents', [InventoryDocumentController::class, 'store'])->name('stock-documents.store');
+        Route::get('/inventory/documents/{document}', [InventoryDocumentController::class, 'show'])->name('stock-documents.show');
+        Route::post('/inventory/documents/{document}/post', [InventoryDocumentController::class, 'post'])->name('stock-documents.post');
+        Route::post('/inventory/documents/{document}/cancel', [InventoryDocumentController::class, 'cancel'])->name('stock-documents.cancel');
     });
 });
