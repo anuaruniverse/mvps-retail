@@ -15,6 +15,7 @@ $nav = [
  ['route'=>'online.index','active'=>'online.*','label'=>'Интернет-магазин','icon'=>'globe','permission'=>'manage_online_store'],
  ]],
  ['label'=>'Рост и решения','items'=>[
+ ['route'=>'ai.index','active'=>'ai.*','label'=>'Бизнес-помощник','icon'=>'spark','permission'=>'view_dashboard'],
  ['route'=>'analytics.products','active'=>'analytics.*','label'=>'Аналитика','icon'=>'chart','permission'=>'view_dashboard'],
  ['route'=>'marketing.index','active'=>'marketing.*','label'=>'Маркетинг','icon'=>'megaphone','permission'=>'manage_marketing'],
  ['route'=>'recommendations.index','active'=>'recommendations.*','label'=>'Рекомендации','icon'=>'spark','permission'=>'view_dashboard'],

@@ -2,9 +2,9 @@
 
 **Весь магазин. Одна система.** Управленческая SaaS-система для fashion retail в Казахстане.
 
-Реализованы **Phase 0 — Foundation**, **Phase 1 — Catalog**, **Phase 2 — Inventory**, **Phase 3 — Sales**, **Phase 4 — Business Analytics**, **Phase 5 — Marketing**, **Phase 6 — Online Store**, **Phase 7 — Recommendations** и **Phase 8 — Demo Intelligence** из [MASTER_SPEC.md](MASTER_SPEC.md). Доступны авторизация, компании, каталог, магазины/склады, складские документы, POS, продажи, возвраты, клиенты, бизнес-аналитика, маркетинг и интернет-магазин. Интерфейс на русском, Blade + Tailwind CSS + Alpine.js. Следующий этап — AI-провайдеры и Ask Your Business (Phase 9).
+Реализованы **Phase 0 — Foundation**, **Phase 1 — Catalog**, **Phase 2 — Inventory**, **Phase 3 — Sales**, **Phase 4 — Business Analytics**, **Phase 5 — Marketing**, **Phase 6 — Online Store**, **Phase 7 — Recommendations**, **Phase 8 — Demo Intelligence** и **Phase 9 — Business Copilot** из [MASTER_SPEC.md](MASTER_SPEC.md). Доступны авторизация, компании, каталог, магазины/склады, складские документы, POS, продажи, возвраты, клиенты, бизнес-аналитика, маркетинг и интернет-магазин. Интерфейс на русском, Blade + Tailwind CSS + Alpine.js. Следующий этап — импорт и экспорт (Phase 10).
 
-Dashboard использует реальные продажи и возвраты компании. Публичное демо доступно на `/demo`, управление его сбросом — `/admin/demo` для Super Admin. AI и остальные панели управления SaaS пока не реализованы.
+Dashboard использует реальные продажи и возвраты компании. Публичное демо доступно на `/demo`, управление его сбросом — `/admin/demo` для Super Admin. Бизнес-помощник `/ai` работает без ключей; OpenAI/NVIDIA подключаются отдельно владельцем. Первая версия AI расставляет приоритеты среди проверенных фактов и действий, свободный диалог не поддерживается. Подключение и Daily Brief описаны в [AI.md](AI.md). Остальные панели управления SaaS пока не реализованы.
 
 ## Требования
 

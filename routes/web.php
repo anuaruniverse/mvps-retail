@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarcodeController;
@@ -46,6 +47,12 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', 'tenant'])->group(function (): void {
+    Route::prefix('ai')->middleware('permission:view_dashboard')->name('ai.')->group(function (): void {
+        Route::get('/', [AiController::class, 'index'])->middleware('throttle:30,1')->name('index');
+        Route::post('/', [AiController::class, 'index'])->middleware('throttle:5,1')->name('ask');
+        Route::get('/settings', [AiController::class, 'settings'])->middleware('permission:manage_settings')->name('settings');
+        Route::patch('/settings', [AiController::class, 'save'])->middleware('permission:manage_settings')->name('save');
+    });
     Route::get('/demo/scenarios', [DemoController::class, 'scenarios'])->middleware('permission:view_dashboard')->name('demo.scenarios');
     Route::get('/recommendations', [RecommendationController::class, 'index'])->middleware('permission:view_dashboard')->name('recommendations.index');
 
