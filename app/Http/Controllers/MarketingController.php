@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Demo\DemoClock;
 use App\Http\Requests\MarketingPeriodRequest;
 use App\Http\Requests\MarketingWriteRequest;
 use App\Models\AuditLog;
@@ -15,7 +16,6 @@ use App\Services\MarketingAttributionService;
 use App\Services\MarketingSpendService;
 use App\Support\AnalyticsPeriod;
 use App\Tenancy\TenantContext;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -32,8 +32,8 @@ class MarketingController extends Controller
 
     public function index(MarketingPeriodRequest $request, MarketingAnalyticsService $analytics)
     {
-        $today = CarbonImmutable::now($request->user()->company->timezone);
-        $p = new AnalyticsPeriod($request->validated('from') ?? $today->subDays(29)->toDateString(), $request->validated('to') ?? $today->toDateString(), $today->timezoneName);
+        $today = DemoClock::now($request->user()->company);
+        $p = new AnalyticsPeriod($request->validated('from') ?? $today->subDays(29)->toDateString(), $request->validated('to') ?? $today->toDateString(), $today->timezoneName, null, $today->utc());
         $data = DB::transaction(fn () => ['hasSampleData' => AuditLog::where('action', 'sample_data_loaded')->exists(), 'period' => $p, 'summary' => $analytics->summary($p), 'campaigns' => $analytics->report($p, 'campaigns')->orderByDesc('revenue')->orderBy('marketing_campaigns.id')->paginate(30)->withQueryString(), 'channels' => $analytics->report($p, 'channels')->orderByDesc('revenue')->limit(100)->get()]);
 
         return view('marketing.index', $data);

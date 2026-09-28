@@ -1,6 +1,7 @@
 @extends('layouts.base')
 @section('body')
 @php
+$demoRegistry=auth()->user()->company->is_demo ? Illuminate\Support\Facades\DB::table('demo_instances')->where('company_id',auth()->user()->company_id)->first() : null;
 $nav = [
  ['label'=>'Рабочее пространство','items'=>[
  ['route'=>'dashboard','active'=>'dashboard','label'=>'Обзор бизнеса','icon'=>'chart','permission'=>'view_dashboard'],
@@ -14,12 +15,13 @@ $nav = [
  ['route'=>'online.index','active'=>'online.*','label'=>'Интернет-магазин','icon'=>'globe','permission'=>'manage_online_store'],
  ]],
  ['label'=>'Рост и решения','items'=>[
+ ['route'=>'ai.index','active'=>'ai.*','label'=>'Бизнес-помощник','icon'=>'spark','permission'=>'view_dashboard'],
  ['route'=>'analytics.products','active'=>'analytics.*','label'=>'Аналитика','icon'=>'chart','permission'=>'view_dashboard'],
  ['route'=>'marketing.index','active'=>'marketing.*','label'=>'Маркетинг','icon'=>'megaphone','permission'=>'manage_marketing'],
  ['route'=>'recommendations.index','active'=>'recommendations.*','label'=>'Рекомендации','icon'=>'spark','permission'=>'view_dashboard'],
  ]],
 ];
-$currentSection='Рабочее пространство';
+$currentSection=request()->routeIs('demo.scenarios')?'Сценарии демо':'Рабочее пространство';
 foreach($nav as $group) foreach($group['items'] as $item) if(request()->routeIs(...(array)$item['active'])) $currentSection=$item['label'];
 @endphp
 <div class="workspace-shell" x-data="{ menu: false, closeMenu() { this.menu=false; if(window.innerWidth<1024) this.$nextTick(() => this.$refs.menuButton.focus()); } }" @keydown.escape.window="if(menu) closeMenu()" @resize.window="menu=false">
@@ -30,6 +32,7 @@ foreach($nav as $group) foreach($group['items'] as $item) if(request()->routeIs(
 <a class="brand-lockup" href="{{ route('workspace') }}"><span class="brand-symbol">m<span>↗</span></span><span>mvps<span class="brand-dot">.</span><small>RETAIL OS</small></span></a>
 <div class="company-switch"><span class="company-avatar">{{ mb_substr(auth()->user()->company->name,0,1) }}</span><div><span class="eyebrow">Ваша компания</span><strong>{{ auth()->user()->company->name }}</strong></div>@if(auth()->user()->company->is_demo)<span class="nav-tag">DEMO</span>@endif</div>
 <nav aria-label="Основное меню" class="workspace-nav">
+@if($demoRegistry)<a class="nav-link {{ request()->routeIs('demo.scenarios')?'is-active':'' }}" href="{{ route('demo.scenarios') }}"><x-icon name="spark"/><span>Сценарии демо</span></a>@endif
 @foreach($nav as $group)
 @if(collect($group['items'])->contains(fn($item)=>!$item['permission'] || auth()->user()->hasPermission($item['permission'])))
 <p class="nav-group-label">{{ $group['label'] }}</p>
@@ -45,8 +48,8 @@ foreach($nav as $group) foreach($group['items'] as $item) if(request()->routeIs(
 <div class="sidebar-note"><span class="status-dot"></span> Весь магазин. Одна система.</div></div>
 </aside>
 <div class="workspace-body" :inert="menu && window.innerWidth < 1024">
-<header class="workspace-header"><div class="header-location"><button class="icon-button mobile-menu" x-ref="menuButton" @click="menu=true; $nextTick(() => $refs.menuClose.focus())" :aria-expanded="menu" aria-controls="sidebar" aria-label="Меню"><x-icon name="menu"/></button><span class="header-app-name">Рабочее пространство</span><span class="header-divider">/</span><strong>{{ $currentSection }}</strong></div><div class="header-account"><span class="header-date">{{ now(auth()->user()->company->timezone)->translatedFormat('d F, Y') }}</span><span class="user-avatar" title="{{ auth()->user()->name }}">{{ mb_substr(auth()->user()->name,0,1) }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="icon-button" aria-label="Выйти" title="Выйти"><x-icon name="logout"/></button></form></div></header>
-<main id="main-content" class="workspace-main" tabindex="-1">@if(session('status'))<div role="status" class="ui-notice success"><x-icon name="check"/><p>{{ session('status') }}</p></div>@endif @yield('content')</main>
+<header class="workspace-header"><div class="header-location"><button class="icon-button mobile-menu" x-ref="menuButton" @click="menu=true; $nextTick(() => $refs.menuClose.focus())" :aria-expanded="menu" aria-controls="sidebar" aria-label="Меню"><x-icon name="menu"/></button><span class="header-app-name">Рабочее пространство</span><span class="header-divider">/</span><strong>{{ $currentSection }}</strong></div><div class="header-account"><span class="header-date">@if($demoRegistry)Срез: {{ App\Demo\DemoClock::now(auth()->user()->company)->translatedFormat('d F, Y') }}@else{{ now(auth()->user()->company->timezone)->translatedFormat('d F, Y') }}@endif</span><span class="user-avatar" title="{{ auth()->user()->name }}">{{ mb_substr(auth()->user()->name,0,1) }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="icon-button" aria-label="Выйти" title="Выйти"><x-icon name="logout"/></button></form></div></header>
+<main id="main-content" class="workspace-main" tabindex="-1">@if(session('status'))<div role="status" class="ui-notice success"><x-icon name="check"/><p>{{ session('status') }}</p></div>@endif @if(auth()->user()->company->is_demo)<div class="demo-banner"><strong>DEMO · Только просмотр</strong><span>Все операции и покупатели вымышлены.@if($demoRegistry) История {{ $demoRegistry->starts_on }} — {{ $demoRegistry->ends_on }}. Расчёты на конец этого периода.@endif</span>@if($demoRegistry)<a href="{{ route('demo.scenarios') }}">Сценарии A–J →</a>@endif</div>@endif @yield('content')</main>
 <footer class="workspace-footer"><span>MVPs Retail</span><span>Данные, которые помогают действовать.</span></footer>
 </div></div>
 @endsection

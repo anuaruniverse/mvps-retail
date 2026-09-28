@@ -3,7 +3,7 @@
 @section('body')
 <div class="storefront">
 <a href="#shop-content" class="skip-link">Перейти к каталогу</a>
-<div class="store-topline">Выбирайте спокойно. Резерв на {{ $shop->reservation_hours }} ч. · Оплата при получении</div>
+<div class="store-topline">@if(request()->attributes->get('demo_read_only'))DEMO · Учебная витрина · Только просмотр@else Выбирайте спокойно. Резерв на {{ $shop->reservation_hours }} ч. · Оплата при получении@endif</div>
 <header class="store-header"><div class="store-nav"><a class="store-brand" href="{{ route('shop.index',$shop->slug) }}">{{ $shop->title }}<small>Everyday, considered.</small></a><nav class="store-links" aria-label="Меню магазина"><a href="{{ route('shop.index',$shop->slug) }}#collection">Коллекция</a><a href="{{ route('shop.index',$shop->slug) }}#about">О магазине</a><a href="#store-contacts">Получение и контакты</a></nav><a class="store-cart" href="{{ route('shop.cart',$shop->slug) }}" aria-label="Корзина · {{ collect(session('shop.'.$shop->id.'.cart',[]))->sum('quantity') }}"><x-icon name="bag"/><span>Корзина</span><span class="cart-count">{{ collect(session('shop.'.$shop->id.'.cart',[]))->sum('quantity') }}</span></a></div></header>
 <main id="shop-content" tabindex="-1">
 @if(session('status') || $errors->any())<div class="store-container" style="padding-top:20px;padding-bottom:0">@if(session('status'))<p role="status" class="ui-notice success">{{ session('status') }}</p>@endif @if($errors->any())<div role="alert" class="bg-red-50 text-red-800 rounded-xl p-4 mb-6">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif</div>@endif

@@ -27,7 +27,7 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return redirect()->intended(route('workspace'));
+        return redirect()->intended(route(Auth::user()->is_super_admin ? 'admin.demo' : 'workspace'));
     }
 
     public function logout(Request $request): RedirectResponse

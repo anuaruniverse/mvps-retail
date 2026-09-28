@@ -23,13 +23,13 @@ class CreateSuperAdmin extends Command
                 $this->error($error);
             }
 
-return self::FAILURE;
+            return self::FAILURE;
         }
         $user = new User($data);
         $user->is_super_admin = true;
         $user->role_id = Role::where('name', 'super_admin')->firstOrFail()->id;
         $user->save();
-        $this->info('Super Admin created. SaaS management screens will be added in a later phase.');
+        $this->info('Super Admin created. Demo management: /admin/demo.');
 
         return self::SUCCESS;
     }

@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DemoAdminController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLocationController;
@@ -32,6 +35,10 @@ Route::prefix('shop/{shop}')->middleware('shop')->name('shop.')->group(function 
 });
 
 Route::view('/', 'welcome')->name('home');
+Route::get('/demo', [DemoController::class, 'index'])->name('demo.entry');
+Route::post('/demo', [DemoController::class, 'enter'])->middleware('throttle:10,1')->name('demo.enter');
+Route::get('/admin/demo', [DemoAdminController::class, 'index'])->middleware('auth')->name('admin.demo');
+Route::post('/admin/demo/rebuild', [DemoAdminController::class, 'rebuild'])->middleware(['auth', 'throttle:2,1'])->name('admin.demo.rebuild');
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.login')->name('login');
     Route::view('/register', 'auth.register')->name('register');
@@ -40,6 +47,13 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', 'tenant'])->group(function (): void {
+    Route::prefix('ai')->middleware('permission:view_dashboard')->name('ai.')->group(function (): void {
+        Route::get('/', [AiController::class, 'index'])->middleware('throttle:30,1')->name('index');
+        Route::post('/', [AiController::class, 'index'])->middleware('throttle:5,1')->name('ask');
+        Route::get('/settings', [AiController::class, 'settings'])->middleware('permission:manage_settings')->name('settings');
+        Route::patch('/settings', [AiController::class, 'save'])->middleware('permission:manage_settings')->name('save');
+    });
+    Route::get('/demo/scenarios', [DemoController::class, 'scenarios'])->middleware('permission:view_dashboard')->name('demo.scenarios');
     Route::get('/recommendations', [RecommendationController::class, 'index'])->middleware('permission:view_dashboard')->name('recommendations.index');
 
     Route::prefix('online-store')->middleware('permission:manage_online_store')->name('online.')->group(function (): void {

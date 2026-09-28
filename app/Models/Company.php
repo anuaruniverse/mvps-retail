@@ -15,7 +15,7 @@ class Company extends Model
 
     protected function casts(): array
     {
-        return ['is_demo' => 'boolean', 'analytics_dead_days' => 'integer', 'analytics_fast_units' => 'integer', 'analytics_normal_units' => 'integer'];
+        return ['ai_enabled' => 'boolean', 'ai_daily_brief' => 'boolean', 'is_demo' => 'boolean', 'analytics_dead_days' => 'integer', 'analytics_fast_units' => 'integer', 'analytics_normal_units' => 'integer'];
     }
 
     protected static function booted(): void
