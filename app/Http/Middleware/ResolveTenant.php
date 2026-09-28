@@ -18,9 +18,16 @@ class ResolveTenant
         abort_unless($user && $user->company_id, 403);
         $context->set($user->company_id);
         try {
-            abort_unless(Company::where('status', 'active')->exists(), 403, 'Компания приостановлена.');
+            $company = Company::where('status', 'active')->first();
+            abort_unless($company, 403, 'Компания приостановлена.');
+            abort_if($company->is_demo && ! $request->isMethodSafe(), 403, 'Демо доступно только для просмотра.');
 
-            return $next($request);
+            $response = $next($request);
+            if ($company->is_demo) {
+                $response->headers->set('Cache-Control', 'private, no-store');
+            }
+
+            return $response;
         } finally {
             $context->clear();
         }

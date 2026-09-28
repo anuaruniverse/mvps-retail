@@ -17,11 +17,14 @@ class ResolveStorefront
         try {
             $shop = Storefront::withoutGlobalScopes()->where('slug', $request->route('shop'))->firstOrFail();
             $context->set($shop->company_id);
-            abort_unless(Company::where('status', 'active')->exists(), 404);
+            $company = Company::where('status', 'active')->first();
+            abort_unless($company, 404);
+            abort_if($company->is_demo && ! $request->isMethodSafe(), 403, 'Учебная витрина доступна только для просмотра.');
             if (! $request->routeIs('shop.order')) {
                 abort_unless($shop->enabled && $shop->location?->status === 'active' && $shop->location?->kind === 'store' && $shop->location?->store?->status === 'active', 404);
             }
             $request->attributes->set('storefront', $shop);
+            $request->attributes->set('demo_read_only', $company->is_demo);
             // Browsing a public store never uses an administrator's company to scope data.
             $key = 'shop.'.$shop->id;
             if ($request->isMethod('GET')) {

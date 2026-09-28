@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Demo\DemoClock;
 use App\Models\InventoryLocation;
 use App\Models\ProductVariant;
 use App\Services\RecommendationService;
@@ -18,7 +19,7 @@ class RecommendationController extends Controller
         $filters = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'type' => ['nullable', Rule::in(array_keys(RecommendationService::TYPES))], 'location' => ['nullable', 'integer', Rule::exists('inventory_locations', 'id')->where('company_id', app(TenantContext::class)->id())->where('status', 'active')], 'page' => ['nullable', 'integer', 'min:1', 'max:100000']]);
         $data = DB::transaction(function () use ($request, $filters, $rules) {
             $all = collect();
-            $snapshot = $rules->evaluate(collect(), $request->user()->company);
+            $snapshot = $rules->evaluate(collect(), $request->user()->company, DemoClock::now($request->user()->company)->utc());
             $asOf = $snapshot['asOf'];
             ProductVariant::with('product')->where('status', 'active')->whereHas('product', fn ($q) => $q->where('status', 'active'))->when($filters['q'] ?? null, fn ($q, $search) => $q->where(fn ($q) => $q->where('sku', 'like', '%'.$search.'%')->orWhereHas('product', fn ($p) => $p->where('name', 'like', '%'.$search.'%'))))->chunkById(200, function ($variants) use ($rules, $request, $asOf, &$all) {
                 $all = $all->concat($rules->evaluate($variants, $request->user()->company, $asOf)['suggestions']);

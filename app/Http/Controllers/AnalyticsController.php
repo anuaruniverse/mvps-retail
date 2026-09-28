@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Demo\DemoClock;
 use App\Http\Requests\AnalyticsFilterRequest;
 use App\Http\Requests\AnalyticsSettingsRequest;
 use App\Models\AuditLog;
@@ -12,7 +13,6 @@ use App\Services\BusinessAnalyticsService;
 use App\Services\MarketingAnalyticsService;
 use App\Support\AnalyticsPeriod;
 use App\Support\IntegerMoney;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -22,9 +22,9 @@ class AnalyticsController extends Controller
     {
         $data = $request->validated();
         $timezone = $request->user()->company->timezone;
-        $today = CarbonImmutable::now($timezone);
+        $today = DemoClock::now($request->user()->company);
 
-        return new AnalyticsPeriod($data['from'] ?? $today->subDays(29)->toDateString(), $data['to'] ?? $today->toDateString(), $timezone, isset($data['store']) ? (int) $data['store'] : null);
+        return new AnalyticsPeriod($data['from'] ?? $today->subDays(29)->toDateString(), $data['to'] ?? $today->toDateString(), $timezone, isset($data['store']) ? (int) $data['store'] : null, $today->utc());
     }
 
     private function common(AnalyticsFilterRequest $request): array
@@ -67,7 +67,7 @@ class AnalyticsController extends Controller
                 $month['average'] = $month['transactions'] ? intdiv($month['revenue'], $month['transactions']) : null;
             } unset($month);
             $data['monthly'] = array_values($monthly);
-            $today = CarbonImmutable::now($p->timezone)->startOfDay();
+            $today = $p->asOf->timezone($p->timezone)->startOfDay();
             $make = fn ($from, $to) => new AnalyticsPeriod($from->toDateString(), $to->toDateString(), $p->timezone, $p->store, $p->asOf);
             $priorMonth = $today->subMonthNoOverflow();
             $comparisons = [

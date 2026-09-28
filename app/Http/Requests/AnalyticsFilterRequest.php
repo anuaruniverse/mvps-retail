@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Demo\DemoClock;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,7 +18,7 @@ class AnalyticsFilterRequest extends FormRequest
 
     public function rules(): array
     {
-        $today = now($this->user()->company->timezone)->format('Y-m-d');
+        $today = DemoClock::now($this->user()->company)->format('Y-m-d');
 
         return ['from' => ['nullable', 'required_with:to', 'date_format:Y-m-d', 'before_or_equal:'.$today], 'to' => ['nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.$today],
             'store' => ['nullable', 'integer', Rule::exists('stores', 'id')->where('company_id', app(TenantContext::class)->id())],
