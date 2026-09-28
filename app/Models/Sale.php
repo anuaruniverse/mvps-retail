@@ -15,7 +15,7 @@ class Sale extends Model
 
     protected function casts(): array
     {
-        return ['sold_at' => 'datetime'];
+        return ['is_historical_import' => 'boolean', 'sold_at' => 'datetime'];
     }
 
     protected static function booted(): void

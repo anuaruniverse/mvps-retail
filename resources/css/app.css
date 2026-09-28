@@ -2262,3 +2262,41 @@ label.flex {
 .copilot-toggle input { margin-top:5px; accent-color:#225b42; }
 .copilot-toggle small { display:block; font-size:12px; color:#74816f; margin-top:6px; line-height:1.7; }
 @media(max-width:700px) { .copilot-hero { padding:24px 20px; } .copilot-orbit { right:-45px; top:0; width:120px; height:120px; opacity:.5; } .copilot-columns { grid-template-columns:1fr; } .copilot-search { flex-wrap:wrap; } .copilot-search input { flex-basis:100%; } .copilot-search button { width:100%; justify-content:center; } .copilot-tabs { gap:16px; } .copilot-tabs .copilot-mode { margin:0 0 10px; } .copilot-result-heading { flex-wrap:wrap; } .copilot-facts,.copilot-actions { padding:20px; } }
+
+/* Data transfer workspace */
+.transfer-intro { display:flex; align-items:center; gap:18px; padding:24px; border-radius:18px; background:#eaf0e4; color:#36543b; margin-bottom:24px; }
+.transfer-intro>svg { flex-shrink:0; }
+.transfer-intro p { font-size:13px; margin-top:6px; line-height:1.7; }
+.transfer-intro>span { margin-left:auto; white-space:nowrap; color:#7a9869; font-size:18px; }
+.transfer-columns { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.transfer-panel { padding:28px; margin-bottom:24px; min-width:0; }
+.transfer-panel h2 { font-size:20px; font-weight:600; letter-spacing:-.5px; margin-bottom:20px; }
+.transfer-panel label:not(.transfer-file,.transfer-consent) { display:block; font-size:13px; margin:14px 0 7px; color:#55634f; }
+.transfer-panel select,.transfer-panel input[type=date] { width:100%; border:1px solid #dce5df; border-radius:10px; padding:11px; background:white; min-width:0; }
+.transfer-panel .ui-button { margin-top:18px; }
+.transfer-panel>.copilot-muted { margin-top:15px; }
+.transfer-panel .table-scroll { overflow:auto; }
+.transfer-panel th,.transfer-panel td { padding:12px; text-align:left; border-bottom:1px solid #e9eee6; max-width:360px; overflow-wrap:anywhere; vertical-align:top; }
+.transfer-panel th { color:#768570; font-size:11px; white-space:nowrap; }
+.transfer-panel td a { color:#225b42; font-weight:600; }
+.transfer-file { display:flex; flex-direction:column; align-items:center; gap:10px; padding:25px 16px; margin:20px 0 4px; border:1px dashed #a8ba9e; border-radius:15px; background:#f6f8f2; text-align:center; }
+.transfer-file>span { font-size:12px; color:#72816c; }
+.transfer-file input { max-width:100%; font-size:12px; }
+.transfer-file strong { font-size:14px; }
+.transfer-dates,.transfer-mapping { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+.transfer-dates>div,.transfer-mapping>div { min-width:0; }
+.transfer-mapping small { color:#8b9686; display:block; margin-top:4px; font-size:11px; }
+.transfer-templates { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.transfer-templates article { padding:20px; border:1px solid #e3eadd; border-radius:14px; display:flex; flex-direction:column; }
+.transfer-templates h3 { font-weight:600; font-size:15px; }
+.transfer-templates p { font-size:12px; color:#75816e; line-height:1.7; margin:10px 0 18px; }
+.transfer-templates article>div { display:flex; gap:20px; margin-top:auto; font-size:12px; font-weight:600; color:#225b42; }
+.transfer-stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:20px 0; }
+.transfer-stats>div { padding:20px; background:white; border:1px solid #e3eadd; border-radius:14px; }
+.transfer-stats span { display:block; font-size:11px; color:#75816e; }
+.transfer-stats strong { font-size:28px; color:#315d39; }
+.transfer-consent { display:flex; gap:12px; align-items:flex-start; margin-top:20px; font-size:13px; line-height:1.7; }
+.transfer-consent input { margin-top:5px; accent-color:#225b42; }
+.transfer-empty { text-align:center!important; padding:30px!important; color:#7e8b78; }
+@media(max-width:800px) { .transfer-columns { grid-template-columns:1fr; gap:0; } .transfer-templates { grid-template-columns:1fr 1fr; } .transfer-stats { grid-template-columns:repeat(2,1fr); } .transfer-panel { padding:20px; } .transfer-intro>span { display:none; } }
+@media(max-width:480px) { .transfer-templates,.transfer-mapping { grid-template-columns:1fr; } .transfer-dates { grid-template-columns:1fr; gap:0; } }

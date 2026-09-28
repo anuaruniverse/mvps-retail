@@ -5,6 +5,7 @@ $demoRegistry=auth()->user()->company->is_demo ? Illuminate\Support\Facades\DB::
 $nav = [
  ['label'=>'Рабочее пространство','items'=>[
  ['route'=>'dashboard','active'=>'dashboard','label'=>'Обзор бизнеса','icon'=>'chart','permission'=>'view_dashboard'],
+ ['route'=>'transfer.index','active'=>'transfer.*','label'=>'Импорт и экспорт','icon'=>'arrow','permission'=>null],
  ['route'=>'workspace','active'=>'workspace','label'=>'Моя компания','icon'=>'grid','permission'=>null],
  ]],
  ['label'=>'Розница','items'=>[

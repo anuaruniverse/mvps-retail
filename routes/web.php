@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DataTransferController;
 use App\Http\Controllers\DemoAdminController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\InventoryController;
@@ -47,6 +48,15 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', 'tenant'])->group(function (): void {
+    Route::prefix('data-transfer')->name('transfer.')->group(function (): void {
+        Route::get('/', [DataTransferController::class, 'index'])->name('index');
+        Route::post('/imports', [DataTransferController::class, 'upload'])->middleware('throttle:transfer-upload')->name('upload');
+        Route::get('/templates/{kind}.{format}', [DataTransferController::class, 'template'])->name('template');
+        Route::get('/export', [DataTransferController::class, 'export'])->middleware('throttle:transfer-export')->name('export');
+        Route::get('/imports/{batch}', [DataTransferController::class, 'show'])->name('show');
+        Route::post('/imports/{batch}/validate', [DataTransferController::class, 'validateFile'])->middleware('throttle:transfer-validate')->name('validate');
+        Route::post('/imports/{batch}/confirm', [DataTransferController::class, 'confirm'])->middleware('throttle:transfer-confirm')->name('confirm');
+    });
     Route::prefix('ai')->middleware('permission:view_dashboard')->name('ai.')->group(function (): void {
         Route::get('/', [AiController::class, 'index'])->middleware('throttle:30,1')->name('index');
         Route::post('/', [AiController::class, 'index'])->middleware('throttle:5,1')->name('ask');

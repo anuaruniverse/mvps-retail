@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('content')
+@if($sale->is_historical_import)<div class="ui-notice">Историческая продажа из импорта. Учтена в аналитике без списания текущего остатка; себестоимость взята из файла. Возврат сегодня добавит товар на склад.</div>@endif
 @if($sale->attribution)
 <p class="bg-white border rounded-xl p-4 mb-5 text-sm">Атрибуция: {{ $sale->attribution->channel_name ?? 'Источник неизвестен' }} · {{ $sale->attribution->campaign_name ?? 'Без кампании' }} · {{ ['promo'=>'Промокод','utm'=>'UTM','manual_campaign'=>'Кампания продавца','manual_channel'=>'Канал продавца','confirmed_history'=>'Подтверждённая история','unknown'=>'Не определена'][$sale->attribution->method] }}</p>
 @endif
