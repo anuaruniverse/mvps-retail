@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Обзор бизнеса — MVPs Retail')
 @section('content')
-<div class="page-heading"><div><p class="eyebrow">Пульс вашего бизнеса</p><h1>Обзор бизнеса</h1><p>{{ $company->name }} · Главное, чтобы видеть полную картину.</p></div><div class="page-heading-actions"><a class="ui-button secondary" href="{{ route('recommendations.index') }}"><x-icon name="spark"/> Рекомендации</a>@if(auth()->user()->hasPermission('manage_sales'))<a class="ui-button" href="{{ route('pos') }}"><x-icon name="bag"/> Новая продажа</a>@endif</div></div>
+<div class="page-heading"><div><p class="eyebrow">Пульс вашего бизнеса</p><h1>Обзор бизнеса</h1><p>{{ $company->name }} · Главное, чтобы видеть полную картину.</p></div><div class="page-heading-actions"><a class="ui-button secondary" href="{{ route('ai.index') }}"><x-icon name="spark"/> Разобрать с помощником</a>@if(auth()->user()->hasPermission('manage_sales'))<a class="ui-button" href="{{ route('pos') }}"><x-icon name="bag"/> Новая продажа</a>@endif</div></div>
 @include('analytics.nav')
 @include('analytics.filter')
 @include('analytics.kpis')

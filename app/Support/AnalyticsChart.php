@@ -14,9 +14,20 @@ final class AnalyticsChart
         $path = '';
         $connected = false;
         $last = null;
+        $points = [];
+        $areas = [];
+        $segment = [];
+        $close = function () use (&$areas, &$segment, $y) {
+            if ($segment) {
+                $areas[] = 'M '.$segment[0]['x'].' '.$y(0).' L '.implode(' L ', array_map(fn ($p) => $p['x'].' '.$p['y'], $segment)).' L '.$segment[count($segment) - 1]['x'].' '.$y(0).' Z';
+                $segment = [];
+            }
+        };
         foreach ($series as $i => $point) {
             if ($point[$metric] === null) {
                 $connected = false;
+                $close();
+                $points[] = ['label' => $point['label'], 'value' => null, 'x' => null, 'y' => null];
 
                 continue;
             }
@@ -24,9 +35,13 @@ final class AnalyticsChart
             $position = round($x, 2).' '.round($y($point[$metric]), 2);
             $path .= ($connected ? ' L ' : ' M ').$position;
             $connected = true;
-            $last = ['x' => $x, 'y' => $y($point[$metric]), 'value' => $point[$metric], 'label' => $point['label']];
+            $last = ['x' => round($x, 2), 'y' => round($y($point[$metric]), 2), 'value' => $point[$metric], 'label' => $point['label']];
+            $points[] = $last;
+            $segment[] = $last;
         }
 
-        return ['path' => $path, 'min' => $min, 'max' => $max, 'zero' => $y(0), 'last' => $last];
+        $close();
+
+        return ['area' => implode(' ', $areas), 'points' => $points, 'path' => $path, 'min' => $min, 'max' => $max, 'zero' => $y(0), 'last' => $last];
     }
 }

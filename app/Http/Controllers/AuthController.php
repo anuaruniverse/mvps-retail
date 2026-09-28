@@ -17,7 +17,7 @@ class AuthController extends Controller
         Auth::login($service->register($request->validated()));
         $request->session()->regenerate();
 
-        return redirect()->route('workspace');
+        return redirect()->route('ai.index');
     }
 
     public function login(LoginRequest $request): RedirectResponse
@@ -27,7 +27,7 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return redirect()->intended(route(Auth::user()->is_super_admin ? 'admin.demo' : 'workspace'));
+        return redirect()->intended(route(Auth::user()->is_super_admin ? 'admin.demo' : (Auth::user()->hasPermission('view_dashboard') ? 'ai.index' : 'workspace')));
     }
 
     public function logout(Request $request): RedirectResponse

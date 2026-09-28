@@ -20,6 +20,7 @@
 <div><label for="amount" class="block text-sm mb-2">Сумма, ₸</label><input id="amount" name="amount" inputmode="decimal" required value="{{ App\Support\FormInput::old('amount') }}" class="border rounded-xl p-3 w-full"></div>
 <div class="sm:col-span-2"><label for="note" class="block text-sm mb-2">Комментарий</label><input id="note" name="note" maxlength="500" value="{{ App\Support\FormInput::old('note') }}" class="border rounded-xl p-3 w-full"></div><button class="rounded-xl bg-[#225b42] text-white px-5 py-3">Добавить расход</button>
 </form>
+<p class="mb-4"><a class="ui-button secondary" href="{{ route('transfer.index', ['kind'=>'marketing_spend']) }}">Мастер импорта CSV / XLSX с предпросмотром →</a></p>
 <details class="bg-white border rounded-2xl p-5 mb-7"><summary class="cursor-pointer font-semibold">Импорт CSV</summary><p class="text-sm text-gray-500 my-4">UTF-8, запятая, до 1000 строк и 1 МБ. Заголовок: spent_on,channel_id,campaign_id,amount,note. Дата YYYY-MM-DD, сумма в тенге, campaign_id можно оставить пустым. ID видны в списках каналов и кампаний. Весь файл проверяется до завершения загрузки; повтор того же файла не создаёт дубликаты.</p>
 <form method="POST" action="{{ route('marketing.spend.import') }}" enctype="multipart/form-data" class="flex flex-wrap gap-4">@csrf<input type="file" name="file" required accept=".csv,text/csv" aria-label="CSV расходов" class="max-w-full"><button class="rounded-xl bg-[#225b42] text-white px-5 py-3">Импортировать</button></form></details>
 @endif
