@@ -9,7 +9,7 @@ class AuthTest extends FoundationTestCase
 {
     public function test_registration_creates_company_and_owner_without_accepting_privileges(): void
     {
-        $this->post('/register', ['name' => 'Анна', 'company_name' => 'Fashion', 'email' => 'anna@example.test', 'password' => 'RetailPass123', 'password_confirmation' => 'RetailPass123', 'is_super_admin' => true, 'role_id' => 6, 'company_id' => 999])->assertRedirect('/workspace');
+        $this->post('/register', ['name' => 'Анна', 'company_name' => 'Fashion', 'email' => 'anna@example.test', 'password' => 'RetailPass123', 'password_confirmation' => 'RetailPass123', 'is_super_admin' => true, 'role_id' => 6, 'company_id' => 999])->assertRedirect('/ai');
         $user = User::where('email', 'anna@example.test')->firstOrFail();
         $this->assertAuthenticatedAs($user);
         $this->assertFalse($user->is_super_admin);
@@ -25,7 +25,7 @@ class AuthTest extends FoundationTestCase
         $user->update(['password' => 'RetailPass123']);
         $this->post('/login', ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->post('/login', ['email' => $user->email, 'password' => 'RetailPass123'])->assertRedirect('/workspace');
+        $this->post('/login', ['email' => $user->email, 'password' => 'RetailPass123'])->assertRedirect('/ai');
         $this->assertAuthenticatedAs($user);
         $this->post('/logout')->assertRedirect('/');
         $this->assertGuest();

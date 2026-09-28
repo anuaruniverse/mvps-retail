@@ -93,4 +93,13 @@ Alpine.data('shopVariants', (options) => ({
     get selected() { return this.options.find(v => v.size === this.size && v.color === this.color); },
     chooseSize() { if (!this.colors.includes(this.color)) this.color = this.colors[0] ?? ''; }
 }));
+Alpine.data('chartReadout', (points) => ({
+    points, index: Math.max(0, points.length - 1),
+    get point() { return this.points[this.index]; },
+    inspect(event) {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width * 960;
+        this.index = Math.max(0, Math.min(this.points.length - 1, Math.round((x - 65) / 855 * (this.points.length - 1))));
+    }
+}));
 Alpine.start();

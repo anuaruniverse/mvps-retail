@@ -51,7 +51,7 @@ class AppServiceProvider extends ServiceProvider
         foreach ([Store::class, Warehouse::class, InventoryLocation::class, InventoryDocument::class, InventoryMovement::class] as $model) {
             Gate::policy($model, InventoryPolicy::class);
         }
-        foreach (['transfer-upload' => 10, 'transfer-export' => 10, 'transfer-validate' => 10, 'transfer-confirm' => 5] as $name => $limit) {
+        foreach (['ai-read' => 30, 'ai-ask' => 5, 'transfer-template' => 20, 'transfer-upload' => 10, 'transfer-export' => 10, 'transfer-validate' => 10, 'transfer-confirm' => 5] as $name => $limit) {
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($limit)->by((string) $request->user()?->id));
         }
         RateLimiter::for('auth', fn (Request $request) => [Limit::perMinute(10)->by($request->ip()), Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip())]);

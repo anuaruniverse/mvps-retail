@@ -16,6 +16,8 @@ class ResolveTenant
         $context->clear();
         $user = $request->user();
         abort_unless($user && $user->company_id, 403);
+        // Refresh once per request, including reused users in long-lived runtimes/tests.
+        $user->load('role.permissions');
         $context->set($user->company_id);
         try {
             $company = Company::where('status', 'active')->first();
