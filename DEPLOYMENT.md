@@ -61,6 +61,20 @@ php artisan view:cache
 
 RolePermissionSeeder нужен при первой установке; повторная загрузка восстановит стандартные permissions. Последующие migrations не требуют автоматического повторного seed. Production не использует queue worker.
 
+### Ограничение `proc_open` на shared hosting
+
+На проверенном PHP 8.2 в Plesk PS.kz `proc_open` отключён: Composer распаковывает зависимости, но его завершающий `@php artisan package:discover` не запускается. Установку можно завершить без дочернего процесса:
+
+```sh
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts
+php artisan package:discover
+composer check-platform-reqs --no-dev
+```
+
+Команды Composer и Artisan выполняются отдельно через соответствующие вкладки Laravel Toolkit. Это относится к текущему `composer.json`: при добавлении install scripts последовательность необходимо пересмотреть. Не применяйте `--ignore-platform-reqs` и не отключайте ограничения безопасности PHP вслепую.
+
+Успешный `package:discover` **не подтверждает работу cron**. Стандартный `Schedule::command` тоже требует дочернего процесса. Текущее расписание использует именованные callbacks с `Artisan::call`: команды работают в том же PHP-процессе, сохраняют отдельные `withoutOverlapping`-блокировки и сообщают об ошибке при ненулевом коде команды. Проверка `SchedulerTest` выполняется также с `-d disable_functions=proc_open`. На сервере отдельно проверьте `schedule:test --name=retail:expire-orders` и фактическое выполнение `schedule:run` через cron.
+
 ## Демо и scheduler
 
 Публичное демо создаётся командой `php artisan retail:demo`. Она обслуживает отдельного управляемого tenant, повтор без --reset сохраняет демо. Вход — `/demo`, учебная витрина — `/shop/mvps-demo`. Не переносите локальную SQLite поверх серверной БД и не запускайте sample-data команды в production. Сброс существующего демо — отдельное действие; при первоначальной установке он не нужен.
